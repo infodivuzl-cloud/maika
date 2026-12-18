@@ -574,3 +574,6 @@ body.menu-open .burger span { background: transparent; }
   .hero__ctas { margin-top: 22px; width: 100%; display: grid; grid-template-columns: 1fr; gap: 10px; }
   .hero__ctas .btn { width: 100%; justify-content: center; }
 }
+/* Home headline: one version for computers, another for phones */
+.h1-mob { display: none; }
+@media (max-width: 599px) { .h1-desk { display: none; } .h1-mob { display: inline; } }

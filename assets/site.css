@@ -1,13 +1,17 @@
-/* Maika · "Honest & Bold" design system (shared by home, products and about) */
+/* Maika design system (shared by every public page) */
 :root {
-  --ink: #111111;
-  --paper: #FFFFFF;
-  --sand: #F4F1EA;
-  --yellow: #FFD23F;
+  /* Maika palette: ~60% white & cream, ~30% red, ~10% pink */
   --red: #C5120E;
-  --yellow-deep: #F2C200;
-  --muted: #4A4A4A;
-  --line: 2px solid var(--ink);
+  --red-deep: #640907;
+  --cream: #F6DDB4;
+  --pink: #F76D95;
+  --ink: #1E1210;
+  --paper: #FFFFFF;
+  --sand: var(--cream);
+  --yellow: var(--cream);      /* legacy names kept so older rules still resolve */
+  --yellow-deep: var(--red);
+  --muted: #5A4743;
+  --line: 2px solid var(--red);
   --display: 'Archivo Black', 'Arial Black', system-ui, sans-serif;
   --body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --hindi: 'Noto Sans Devanagari', 'Inter', sans-serif;
@@ -362,3 +366,148 @@ body.cart-open { overflow: hidden; }
   .grid > li:last-child:nth-child(odd) .card__media { grid-row: 1 / span 6; align-self: start; }
   .grid > li:last-child:nth-child(odd) .card h3 { margin-top: 0; }
 }
+
+/* =====================================================================
+   Palette layer: white & cream base, Maika Red for anything to notice or
+   click, pink only for small highlights. Deep red for hovers and footer.
+   ===================================================================== */
+:focus-visible { outline-color: var(--red); }
+::selection { background: var(--pink); color: var(--red-deep); }
+main p a:not(.btn), .faq a, .mobile-nav p a { color: var(--red); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Buttons */
+.btn { background: var(--red); color: var(--paper); border-color: var(--red); }
+.btn:hover { transform: none; box-shadow: none; background: var(--red-deep); border-color: var(--red-deep); }
+.btn--ghost { background: var(--paper); color: var(--red); border-color: var(--red); }
+.btn--ghost:hover { background: var(--cream); color: var(--red-deep); border-color: var(--red-deep); }
+.tag { background: var(--pink); color: var(--red-deep); border: 0; padding: 7px 12px; }
+.hl { background: var(--pink); color: var(--red-deep); }
+
+/* Announcement + header */
+.announce { background: var(--red); color: var(--cream); }
+.announce span + span::before { color: rgba(246, 221, 180, .6); }
+.site-header { border-bottom: 2px solid var(--red); }
+.nav a { color: var(--ink); }
+.nav a::after { background: var(--red); }
+.nav a:hover { color: var(--red); }
+.cart-btn { border-color: var(--red); color: var(--red); }
+.cart-btn:hover { background: var(--cream); }
+.cart-btn .count { background: var(--red); color: var(--paper); }
+.burger { background: var(--red); border-color: var(--red); }
+.burger span, .burger span::before, .burger span::after { background: var(--cream); }
+body.menu-open .burger span { background: transparent; }
+@media (max-width: 899px) {
+  .mobile-nav { background: var(--cream); }
+  .mobile-nav nav a { color: var(--red); }
+}
+
+/* Main banner: red with cream headline */
+.hero { background: var(--red); color: var(--cream); border-bottom: 0; }
+.hero__text { border-right: 0; }
+.hero h1 { color: var(--cream); }
+.hero .hl { background: var(--pink); color: var(--red-deep); }
+.hero__lead { color: var(--cream); }
+.hero .btn { background: var(--cream); color: var(--red); border-color: var(--cream); }
+.hero .btn:hover { background: var(--paper); border-color: var(--paper); color: var(--red-deep); }
+.hero .btn--ghost { background: transparent; color: var(--cream); border-color: var(--cream); }
+.hero .btn--ghost:hover { background: var(--red-deep); border-color: var(--red-deep); color: var(--cream); }
+.hero__media { background: var(--red); padding-left: 0; }
+.hero__media picture { display: block; width: 100%; background: var(--cream); padding: clamp(24px, 3.6vw, 48px) clamp(16px, 2vw, 28px); }
+.hero__stamp { background: var(--pink); color: var(--red-deep); border: 0; }
+@media (max-width: 899px) {
+  .hero__text { border-bottom: 0; }
+  .hero__media { padding: 0 16px 28px; }
+}
+
+/* Facts strip */
+.facts { border-bottom: 2px solid var(--red); }
+.facts > div { border-color: var(--red); }
+.facts b { color: var(--red); }
+
+/* Sections */
+.sec__head h2, .h2, .pg-head h1 { color: var(--red); }
+.sec__link { color: var(--red); border-bottom-color: var(--red); }
+.sec--sand { background: var(--cream); border-color: var(--red); }
+
+/* Product cards: cream, red name, ink price */
+.grid { background: var(--cream); }
+.card__media { background: var(--paper); }
+.card__num { color: var(--red); }
+.card h3, .card h3 a { color: var(--red); }
+.card__price { color: var(--ink); }
+.add { background: var(--red); color: var(--paper); border-color: var(--red); }
+.add:hover, .add.is-added { background: var(--red-deep); color: var(--paper); border-color: var(--red-deep); }
+.filters button { border-color: var(--red); color: var(--red); background: var(--paper); }
+.filters button[aria-pressed="true"] { background: var(--red); color: var(--paper); }
+.filters button:hover:not([aria-pressed="true"]) { background: var(--cream); }
+
+/* What goes in: the second red block */
+.sec--ink { background: var(--red); color: var(--cream); }
+.sec--ink .sec__head h2 { color: var(--cream); }
+.sec--ink .sec__head p { color: var(--cream); }
+.ingr { border-color: var(--cream); }
+.ingr li { border-color: var(--cream) !important; }
+.ingr b { color: var(--cream); }
+.ingr .hi { color: var(--pink); }
+.ingr p { color: var(--cream); }
+
+/* Steps */
+.steps li::before { background: var(--pink); color: var(--red-deep); border: 0; }
+.steps h3 { color: var(--red); }
+
+/* Story */
+.story { background: var(--paper); }
+.story__text blockquote { color: var(--red); }
+.story__media { background: var(--cream); }
+
+/* FAQ */
+.faq summary { color: var(--ink); }
+.faq summary::after { border-color: var(--red); color: var(--red); }
+.faq details[open] summary::after { background: var(--red); color: var(--paper); }
+.faq summary:hover { background: var(--cream); }
+
+/* Reminder band */
+.band { background: var(--cream); border-color: var(--red); }
+.band h2 { color: var(--red); }
+
+/* Product detail rows */
+.pd { background: var(--paper); }
+.pd__media, .pd:nth-of-type(even) .pd__media { background: var(--cream); }
+.pd__num { color: var(--red); }
+.pd h2 { color: var(--red); }
+.pd dt { background: var(--cream); color: var(--red-deep); }
+
+/* About */
+.about-grid { background: var(--paper); }
+.about-grid h3 { color: var(--red); }
+
+/* Footer: deep red, cream text and logo */
+.site-footer { background: var(--red-deep); color: var(--cream); }
+.ft-brand .logo, .ft-word { color: var(--cream); }
+.ft-social a { border-color: var(--cream); color: var(--cream); }
+.ft-social a:hover { background: var(--cream); border-color: var(--cream); color: var(--red-deep); }
+.ft-col h2 { color: var(--cream); }
+.ft-col a, .ft-col li { color: rgba(246, 221, 180, .9); }
+.ft-col a:hover { color: var(--paper); }
+.ft-col .fssai { color: rgba(246, 221, 180, .7); }
+.ft-bottom { border-top-color: rgba(246, 221, 180, .3); color: rgba(246, 221, 180, .75); }
+.site-footer :focus-visible { outline-color: var(--cream); }
+
+/* Cart drawer */
+.cart-overlay { background: rgba(30, 18, 16, .5); }
+.drawer { border-left-color: var(--red); }
+.drawer__head h2 { color: var(--red); }
+.drawer__close { border-color: var(--red); color: var(--red); }
+.drawer__close:hover { background: var(--cream); }
+.drawer__note { background: var(--cream); color: var(--red-deep); }
+.ci__name { color: var(--red); }
+.qty { border-color: var(--red); }
+.qty button { color: var(--red); }
+.qty button:hover { background: var(--cream); }
+.cart-empty strong { color: var(--red); }
+.more li { border-color: var(--red); }
+.more button { border-color: var(--red); color: var(--red); }
+.more button:hover { background: var(--cream); }
+.checkout { background: var(--red); color: var(--paper); border-color: var(--red); }
+.checkout:hover { background: var(--red-deep); color: var(--paper); border-color: var(--red-deep); }
+.keep { color: var(--red); }

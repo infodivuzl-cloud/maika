@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Your cart · Maika</title>
 <meta name="description" content="Check your Maika order and send it to us on WhatsApp.">
-<meta name="theme-color" content="#111111">
+<meta name="theme-color" content="#C5120E">
 <meta name="robots" content="noindex">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Maika">
@@ -13,14 +13,14 @@
 <meta property="og:url" content="https://www.maika.food/cart">
 <meta property="og:title" content="Your cart · Maika">
 <meta property="og:description" content="Check your Maika order and send it to us on WhatsApp.">
-<meta property="og:image" content="https://www.maika.food/images/og-maika.jpg">
+<meta property="og:image" content="https://www.maika.food/images/og-maika-red.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Maika: Real mithai. Nothing to hide. Five jars of Pinni, Panjiri, Til Laddoo, Dry Fruit Laddoo and Chikki.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Your cart · Maika">
 <meta name="twitter:description" content="Check your Maika order and send it to us on WhatsApp.">
-<meta name="twitter:image" content="https://www.maika.food/images/og-maika.jpg">
+<meta name="twitter:image" content="https://www.maika.food/images/og-maika-red.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500&display=swap" rel="stylesheet">
@@ -30,8 +30,8 @@
 <style>
   /* Checkout laid out like the reference: boxed form on the left, order summary box on the right */
   :root {
-    --ink: #111111; --ink-dark: #111111; --gold: #FFD23F; --gold-soft: #F4F1EA; --paper: #FFFFFF; --field: #FFFFFF;
-    --line: #111111; --muted: rgba(17, 17, 17, .9);
+    --ink: #C5120E; --ink-dark: #1E1210; --gold: #F6DDB4; --gold-soft: #F6DDB4; --paper: #FFFFFF; --field: #FFFFFF;
+    --line: #C5120E; --muted: #5A4743;
     --body: 'Inter', system-ui, sans-serif;
   }
   * { box-sizing: border-box; }
@@ -40,7 +40,7 @@
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
   /* Top bar */
-  .co-top { border-bottom: 2px solid #111111; max-width: none !important; margin-bottom: 32px !important; display: flex; align-items: center; justify-content: space-between; gap: 16px; max-width: 1180px; margin: 0 auto; padding: 18px 24px; }
+  .co-top { border-bottom: 2px solid #C5120E; max-width: none !important; margin-bottom: 32px !important; display: flex; align-items: center; justify-content: space-between; gap: 16px; max-width: 1180px; margin: 0 auto; padding: 18px 24px; }
   .co-logo { display: block; line-height: 0; color: #C5120E; }
   .co-logo svg { width: 150px; height: auto; display: block; }
   .co-logo:focus-visible, .co-back:focus-visible { outline: 2px dashed var(--ink); outline-offset: 4px; border-radius: 8px; }
@@ -66,7 +66,7 @@
   .co-field label, .co-label { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
   .co-field input, .co-field select, .co-field textarea { width: 100%; height: 44px; padding: 0 12px; border: 2px solid var(--line); border-radius: 0; background: var(--field); color: var(--ink-dark); font: inherit; font-size: 16px; }
   .co-field textarea { height: 84px; padding: 10px 12px; resize: vertical; max-width: 360px; }
-  .co-field select { appearance: none; -webkit-appearance: none; padding-right: 40px; background: var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111111' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center / 18px; cursor: pointer; }
+  .co-field select { appearance: none; -webkit-appearance: none; padding-right: 40px; background: var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C5120E' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center / 18px; cursor: pointer; }
   .co-field input::placeholder, .co-field textarea::placeholder { color: var(--muted); }
   .co-field input:focus-visible, .co-field select:focus-visible, .co-field textarea:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; border-color: var(--ink-dark); }
   .co-field input:user-invalid, .co-field select:user-invalid { border-color: #A3261B; }
@@ -161,6 +161,19 @@
     .co-item__img { width: 76px; height: 76px; }
   }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+  /* palette overrides */
+  .co-submit { background: #C5120E; color: #FFFFFF; }
+  .co-submit:hover { background: #640907; color: #FFFFFF; }
+  .co-submit:disabled { background: #C5120E; color: #FFFFFF; }
+  .co-chip input:checked + label { background: #C5120E; border-color: #C5120E; color: #FFFFFF; }
+  .co-chip input:checked + label small { color: #F6DDB4; }
+  .co-item h3 { color: #C5120E; }
+  .co-field input, .co-field select, .co-field textarea, .co-box, .co-summary { color: #1E1210; }
+  .co-box h2, .co-field label, .co-label { color: #C5120E; }
+  .co-qty button:hover, .co-remove:hover { background: #F6DDB4; }
+  a { color: inherit; }
+  .co-help a, .co-empty a, .co-done a:not(.co-submit) { color: #C5120E; }
 </style>
 </head>
 <body>
@@ -466,7 +479,7 @@
         name: 'Maika', description: 'Homemade winter laddoos & spreads',
         image: location.origin + '/apple-touch-icon.png',
         prefill: { name: customer.name, email: customer.email, contact: '+91' + customer.phone },
-        theme: { color: '#111111' },
+        theme: { color: '#C5120E' },
         handler: function (resp) {
           status.textContent = 'Confirming your payment…';
           post('/api/verify-payment', resp).then(function () { done(o, resp, lines); })

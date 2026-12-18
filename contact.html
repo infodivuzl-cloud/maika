@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Contact · Maika</title>
 <meta name="description" content="Talk to Maika on WhatsApp, phone, email or Instagram, or send us a message.">
-<meta name="theme-color" content="#111111">
+<meta name="theme-color" content="#C5120E">
 <link rel="canonical" href="https://www.maika.food/contact">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Maika">
@@ -13,14 +13,14 @@
 <meta property="og:url" content="https://www.maika.food/contact">
 <meta property="og:title" content="Contact Maika">
 <meta property="og:description" content="Talk to Maika on WhatsApp, phone, email or Instagram, or send us a message.">
-<meta property="og:image" content="https://www.maika.food/images/og-maika.jpg">
+<meta property="og:image" content="https://www.maika.food/images/og-maika-red.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Maika: Real mithai. Nothing to hide. Five jars of Pinni, Panjiri, Til Laddoo, Dry Fruit Laddoo and Chikki.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Contact Maika">
 <meta name="twitter:description" content="Talk to Maika on WhatsApp, phone, email or Instagram, or send us a message.">
-<meta name="twitter:image" content="https://www.maika.food/images/og-maika.jpg">
+<meta name="twitter:image" content="https://www.maika.food/images/og-maika-red.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500&display=swap" rel="stylesheet">
@@ -29,7 +29,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-  :root { --ink: #111111; --ink-dark: #111111; --gold: #FFD23F; --gold-soft: #F4F1EA; --paper: #FFFFFF; --field: #FFFFFF; --muted: rgba(17, 17, 17, .9); }
+  :root { --ink: #C5120E; --ink-dark: #1E1210; --gold: #F6DDB4; --gold-soft: #F6DDB4; --paper: #FFFFFF; --field: #FFFFFF; --muted: #5A4743; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--paper); color: var(--ink-dark); font-family: 'Inter', system-ui, sans-serif; font-size: 13.6px; line-height: 1.5; }
   a { color: inherit; }
@@ -74,7 +74,7 @@
   .ct-field label { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink); }
   .ct-field input, .ct-field select, .ct-field textarea { width: 100%; height: 39.1px; padding: 0 10.2px; border: 2px solid var(--ink); border-radius: 0; background: var(--field); color: var(--ink-dark); font: inherit; font-size: 13.6px; }
   .ct-field textarea { height: 110.5px; padding: 8.5px 10.2px; resize: vertical; }
-  .ct-field select { appearance: none; -webkit-appearance: none; padding-right: 34px; cursor: pointer; background: var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111111' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10.2px center / 15.3px; }
+  .ct-field select { appearance: none; -webkit-appearance: none; padding-right: 34px; cursor: pointer; background: var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C5120E' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10.2px center / 15.3px; }
   .ct-field input::placeholder, .ct-field textarea::placeholder { color: var(--muted); }
   .ct-field input:focus-visible, .ct-field select:focus-visible, .ct-field textarea:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; border-color: var(--ink-dark); border-radius: 0; }
   .ct-field input:user-invalid, .ct-field textarea:user-invalid, .ct-field select:user-invalid { border-color: #A3261B; }
@@ -114,6 +114,22 @@
   }
   @media (max-width: 599px) { .ct-field input, .ct-field select, .ct-field textarea { font-size: 16px; } }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+  /* palette overrides */
+  .ct-head h1, .ct-faq h2, .ct-box h2 { color: #C5120E; }
+  .ct-btn { background: #C5120E; color: #FFFFFF; border-color: #C5120E; }
+  .ct-btn:hover { background: #640907; border-color: #640907; color: #FFFFFF; }
+  .ct-btn--ghost { background: #FFFFFF; color: #C5120E; }
+  .ct-btn--ghost:hover { background: #F6DDB4; color: #640907; border-color: #640907; }
+  .ct-card { color: #1E1210; }
+  .ct-card--wa { background: #C5120E; color: #FFFFFF; border-color: #C5120E; }
+  .ct-card--wa:hover { background: #640907; }
+  .ct-card__icon { background: #F76D95; color: #640907; }
+  .ct-strip { background: #F6DDB4; color: #640907; }
+  .ct-faq summary { color: #1E1210; }
+  .ct-faq summary::after { background: #C5120E; color: #FFFFFF; }
+  .ct-note a { color: #C5120E; }
+  .ct-head p, .ct-box > p, .ct-note { color: #1E1210; }
 </style>
 </head>
 <body>

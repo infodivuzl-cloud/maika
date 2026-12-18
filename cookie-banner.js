@@ -25,24 +25,24 @@
 
   var css = '' +
     '.mk-cookie{position:fixed;left:24px;bottom:24px;z-index:9990;width:min(400px,calc(100% - 32px));box-sizing:border-box;padding:18px 18px 16px;border-radius:0;' +
-    'background:#FFFFFF;color:#111111;border:2px solid #111111;font-family:Inter,system-ui,sans-serif;font-size:14px;line-height:1.5;box-shadow:6px 6px 0 #111111;' +
+    'background:#FFFFFF;color:#1E1210;border:2px solid #C5120E;font-family:Inter,system-ui,sans-serif;font-size:14px;line-height:1.5;box-shadow:6px 6px 0 #640907;' +
     'transform:translateY(24px);opacity:0;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .35s ease}' +
     '.mk-cookie.is-in{transform:none;opacity:1}' +
     '.mk-cookie__top{display:flex;gap:12px;align-items:flex-start}' +
     '.mk-cookie__icon{flex:none;width:40px;height:40px}' +
-    '.mk-cookie h2{margin:0 0 4px;font-family:"Archivo Black",Inter,sans-serif;font-weight:400;font-size:18px;line-height:1.1;color:#111111;text-transform:uppercase}' +
+    '.mk-cookie h2{margin:0 0 4px;font-family:"Archivo Black",Inter,sans-serif;font-weight:400;font-size:18px;line-height:1.1;color:#C5120E;text-transform:uppercase}' +
     '.mk-cookie p{margin:0}' +
     '.mk-cookie__row{display:flex;align-items:center;gap:14px;margin-top:14px}' +
-    '.mk-cookie__ok{min-height:44px;padding:0 22px;border:2px solid #111111;border-radius:0;background:#FFD23F;color:#111111;font:800 13.5px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:transform .15s ease,background .15s ease}' +
-    '.mk-cookie__ok:hover{background:#111111;color:#FFD23F}' +
-    '.mk-cookie a{color:#111111;font-weight:700;text-underline-offset:3px}' +
-    '.mk-cookie :focus-visible{outline:3px solid #111111;outline-offset:3px}' +
+    '.mk-cookie__ok{min-height:44px;padding:0 22px;border:2px solid #C5120E;border-radius:0;background:#C5120E;color:#FFFFFF;font:800 13.5px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:transform .15s ease,background .15s ease}' +
+    '.mk-cookie__ok:hover{background:#640907;border-color:#640907;color:#FFFFFF}' +
+    '.mk-cookie a{color:#C5120E;font-weight:700;text-underline-offset:3px}' +
+    '.mk-cookie :focus-visible{outline:3px solid #C5120E;outline-offset:3px}' +
     '@media (max-width:599px){.mk-cookie{left:16px;right:16px;bottom:16px;width:auto;padding:16px}}' +
     '@media (prefers-reduced-motion:reduce){.mk-cookie{transition:none}}' +
     '@media print{.mk-cookie{display:none}}';
 
-  css += '.mk-cookie__no{min-height:44px;padding:0 16px;border:2px solid #111111;border-radius:0;background:#FFFFFF;color:#111111;font:800 13.5px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}' +
-    '.mk-cookie__no:hover{background:#F4F1EA}' +
+  css += '.mk-cookie__no{min-height:44px;padding:0 16px;border:2px solid #C5120E;border-radius:0;background:#FFFFFF;color:#C5120E;font:800 13.5px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}' +
+    '.mk-cookie__no:hover{background:#F6DDB4}' +
     '.mk-cookie__row{flex-wrap:wrap}';
 
   function show(pixelId) {
@@ -58,9 +58,9 @@
       : '<button type="button" class="mk-cookie__ok" data-choice="ok">Okay</button>';
     box.innerHTML =
       '<div class="mk-cookie__top">' +
-        '<svg class="mk-cookie__icon" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#FFD23F" stroke="#111111" stroke-width="2"/>' +
+        '<svg class="mk-cookie__icon" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#F6DDB4" stroke="#C5120E" stroke-width="2"/>' +
         '<path d="M31 9a5 5 0 0 0 5 5" stroke="#FFFFFF" stroke-width="3" fill="none"/>' +
-        '<g fill="#111111"><circle cx="14" cy="15" r="2.4"/><circle cx="23" cy="13" r="1.8"/><circle cx="26" cy="23" r="2.6"/><circle cx="15" cy="26" r="2"/><circle cx="20" cy="20" r="1.4"/></g></svg>' +
+        '<g fill="#C5120E"><circle cx="14" cy="15" r="2.4"/><circle cx="23" cy="13" r="1.8"/><circle cx="26" cy="23" r="2.6"/><circle cx="15" cy="26" r="2"/><circle cx="20" cy="20" r="1.4"/></g></svg>' +
         '<div><h2>Just the good stuff</h2><p>' + text + '</p></div>' +
       '</div>' +
       '<div class="mk-cookie__row">' + buttons + '<a href="/cookies">Cookie Policy</a></div>';

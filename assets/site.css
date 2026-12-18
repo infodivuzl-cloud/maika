@@ -590,3 +590,5 @@ body.menu-open .burger span { background: transparent; }
   .mobile-nav p { margin: 18px 0 0; font-size: 15px; font-weight: 600; }
   .mobile-nav p a { font-weight: 800; }
 }
+/* Phones: no intro line or jar photo in the home banner; the buttons close it */
+@media (max-width: 599px) { .hero__lead, .hero__media { display: none; } .hero__text { padding-bottom: 36px; } }

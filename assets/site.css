@@ -592,3 +592,9 @@ body.menu-open .burger span { background: transparent; }
 }
 /* Phones: no intro line or jar photo in the home banner; the buttons close it */
 @media (max-width: 599px) { .hero .tag, .hero__lead, .hero__media { display: none; } .hero h1 { margin-top: 0; } .hero__text { padding-bottom: 36px; } }
+/* Phones: the home banner fills the first screen; facts strip hidden */
+@media (max-width: 599px) {
+  .facts { display: none; }
+  .hero__text { min-height: calc(100svh - 100px); justify-content: center; padding-top: 32px; padding-bottom: 32px; }
+  .hero__ctas { margin-top: 32px; }
+}

@@ -424,8 +424,8 @@ body.menu-open .burger span { background: transparent; }
 .sec__link { color: var(--red); border-bottom-color: var(--red); }
 .sec--sand { background: var(--cream); border-color: var(--red); }
 
-/* Product cards: cream, red name, ink price */
-.grid { background: var(--cream); }
+/* Product cards: white, red name, ink price */
+.grid { background: var(--paper); }
 .card__media { background: var(--paper); }
 .card__num { color: var(--red); }
 .card h3, .card h3 a { color: var(--red); }

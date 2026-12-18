@@ -290,8 +290,6 @@ body.menu-open .burger span::after { transform: translateY(-7px) rotate(-45deg);
 .ft-col a:hover { color: var(--yellow); text-decoration: underline; text-underline-offset: 3px; }
 .ft-col .fssai { margin-top: 6px; font-size: 13px; color: rgba(255, 255, 255, .65); }
 .site-footer :focus-visible { outline-color: var(--yellow); }
-.ft-word { margin-top: clamp(40px, 6vw, 72px); color: var(--red); line-height: 0; }
-.ft-word svg { width: 100%; height: auto; }
 .ft-bottom { margin-top: 20px; padding-top: 18px; border-top: 2px solid rgba(255, 255, 255, .25); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; font-size: 13.5px; color: rgba(255, 255, 255, .7); }
 @media (max-width: 899px) {
   .ft-top { grid-template-columns: 1fr 1fr; }
@@ -367,7 +365,7 @@ body.cart-open { overflow: hidden; }
 
 /* =====================================================================
    Palette layer: white & cream base, Maika Red for anything to notice or
-   click, pink only for small highlights. Deep red for hovers and footer.
+   click, pink only for small highlights. Deep red for hovers.
    ===================================================================== */
 :focus-visible { outline-color: var(--red); }
 ::selection { background: var(--pink); color: var(--red-deep); }
@@ -479,16 +477,16 @@ body.menu-open .burger span { background: transparent; }
 .about-grid h3 { color: var(--red); }
 
 /* Footer: deep red, cream text and logo */
-.site-footer { background: var(--red-deep); color: var(--cream); }
-.ft-brand .logo, .ft-word { color: var(--cream); }
-.ft-social a { border-color: var(--cream); color: var(--cream); }
-.ft-social a:hover { background: var(--cream); border-color: var(--cream); color: var(--red-deep); }
-.ft-col h2 { color: var(--cream); }
-.ft-col a, .ft-col li { color: rgba(246, 221, 180, .9); }
-.ft-col a:hover { color: var(--paper); }
-.ft-col .fssai { color: rgba(246, 221, 180, .7); }
-.ft-bottom { border-top-color: rgba(246, 221, 180, .3); color: rgba(246, 221, 180, .75); }
-.site-footer :focus-visible { outline-color: var(--cream); }
+.site-footer { background: var(--paper); color: var(--ink); border-top: 4px solid var(--red); }
+.ft-brand .logo { color: var(--red); }
+.ft-social a { border-color: var(--red); color: var(--red); }
+.ft-social a:hover { background: var(--red); border-color: var(--red); color: var(--paper); }
+.ft-col h2 { color: var(--red); }
+.ft-col a, .ft-col li { color: var(--ink); }
+.ft-col a:hover { color: var(--red); }
+.ft-col .fssai { color: var(--muted); }
+.ft-bottom { margin-top: clamp(36px, 5vw, 56px); border-top: 2px solid var(--red); color: var(--muted); }
+.site-footer :focus-visible { outline-color: var(--red); }
 
 /* Cart drawer */
 .cart-overlay { background: rgba(30, 18, 16, .5); }
@@ -506,6 +504,8 @@ body.menu-open .burger span { background: transparent; }
 .more button { border-color: var(--red); color: var(--red); }
 .more button:hover { background: var(--cream); }
 .checkout { background: var(--red); color: var(--paper); border-color: var(--red); }
+.checkout:hover { background: var(--red-deep); color: var(--paper); border-color: var(--red-deep); }
+.keep { color: var(--red); }
 
 /* Announcement bar: messages scroll from right to left in a loop */
 .announce__track { display: flex; width: max-content; animation: announce-scroll 40s linear infinite; }
@@ -520,5 +520,3 @@ body.menu-open .burger span { background: transparent; }
   .announce__group { flex-wrap: wrap; justify-content: center; }
   .announce__group span:nth-child(3)::after { content: none; }
 }
-.checkout:hover { background: var(--red-deep); color: var(--paper); border-color: var(--red-deep); }
-.keep { color: var(--red); }

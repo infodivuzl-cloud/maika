@@ -598,3 +598,9 @@ body.menu-open .burger span { background: transparent; }
   .hero__text { min-height: calc(100svh - 100px); justify-content: center; padding-top: 32px; padding-bottom: 32px; }
   .hero__ctas { margin-top: 32px; }
 }
+/* Phones: headline in the middle, buttons at the bottom of the first screen */
+@media (max-width: 599px) {
+  .hero__text { justify-content: flex-start; padding-bottom: 24px; }
+  .hero h1 { margin: auto 0; padding: 24px 0; }
+  .hero__ctas { margin-top: 0; }
+}

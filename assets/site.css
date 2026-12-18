@@ -568,7 +568,7 @@ body.menu-open .burger span { background: transparent; }
 @media (max-width: 599px) {
   .br-m { display: inline; }
   .hero__text { padding: 28px var(--pad) 32px; }
-  .hero h1 { margin: 18px 0 16px; font-size: clamp(44px, 14.5vw, 60px); line-height: .95; }
+  .hero h1 { margin: 18px 0 16px; font-size: clamp(36px, 11vw, 46px); line-height: 1; }
   .hero .hl { display: inline-block; margin: 4px 0; padding: 0 .1em; }
   .hero__lead { font-size: 16.5px; }
   .hero__ctas { margin-top: 22px; width: 100%; display: grid; grid-template-columns: 1fr; gap: 10px; }

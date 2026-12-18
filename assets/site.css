@@ -562,3 +562,15 @@ body.menu-open .burger span { background: transparent; }
 .qty, .more li { border-color: var(--rule); }
 .nav a, .mobile-nav nav a { color: var(--ink); }
 .nav a:hover, .nav a[aria-current="page"], .mobile-nav nav a:hover { color: var(--red); }
+
+/* Home banner on phones: four clean lines, full-width buttons */
+.br-m { display: none; }
+@media (max-width: 599px) {
+  .br-m { display: inline; }
+  .hero__text { padding: 28px var(--pad) 32px; }
+  .hero h1 { margin: 18px 0 16px; font-size: clamp(44px, 14.5vw, 60px); line-height: .95; }
+  .hero .hl { display: inline-block; margin: 4px 0; padding: 0 .1em; }
+  .hero__lead { font-size: 16.5px; }
+  .hero__ctas { margin-top: 22px; width: 100%; display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .hero__ctas .btn { width: 100%; justify-content: center; }
+}

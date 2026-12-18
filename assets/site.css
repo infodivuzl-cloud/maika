@@ -577,3 +577,16 @@ body.menu-open .burger span { background: transparent; }
 /* Home headline: one version for computers, another for phones */
 .h1-mob { display: none; }
 @media (max-width: 599px) { .h1-desk { display: none; } .h1-mob { display: inline; } }
+
+/* Menu button on computers too: opens a dropdown panel under the header */
+@media (min-width: 900px) {
+  .burger { display: inline-grid; }
+  .mobile-nav { position: fixed; top: var(--hdr, 110px); right: var(--pad); z-index: 49; display: block; width: 340px; background: var(--paper); border: 1px solid var(--rule); box-shadow: 0 18px 40px rgba(30, 18, 16, .14); padding: 8px 24px 22px; visibility: hidden; opacity: 0; transform: translateY(-6px); transition: opacity .18s ease, visibility .18s ease, transform .18s ease; }
+  body.menu-open .mobile-nav { visibility: visible; opacity: 1; transform: none; }
+  .mobile-nav ul { list-style: none; margin: 0; padding: 0; }
+  .mobile-nav li { border-bottom: 1px solid var(--rule); }
+  .mobile-nav nav a { display: flex; justify-content: space-between; align-items: center; padding: 16px 0; font: 400 20px/1.1 var(--display); text-transform: uppercase; text-decoration: none; }
+  .mobile-nav nav a::after { content: "→"; font-family: var(--body); font-weight: 800; }
+  .mobile-nav p { margin: 18px 0 0; font-size: 15px; font-weight: 600; }
+  .mobile-nav p a { font-weight: 800; }
+}

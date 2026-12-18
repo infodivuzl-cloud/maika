@@ -3,7 +3,7 @@
 (function () {
   var body = document.body;
 
-  /* ---------- Phone menu ---------- */
+  /* ---------- Menu (button on all screens) ---------- */
   var burger = document.querySelector('.burger'), mnav = document.getElementById('mobile-nav');
   function setMenu(open) {
     body.classList.toggle('menu-open', open);
@@ -15,7 +15,9 @@
   if (burger && mnav) {
     burger.addEventListener('click', function () { setMenu(!body.classList.contains('menu-open')); });
     mnav.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', function () { setMenu(false); }); });
-    window.matchMedia('(min-width: 900px)').addEventListener('change', function (e) { if (e.matches) setMenu(false); });
+    document.addEventListener('click', function (e) {
+      if (body.classList.contains('menu-open') && !mnav.contains(e.target) && !burger.contains(e.target)) setMenu(false);
+    });
   }
 
   /* ---------- Product filter (products page) ---------- */

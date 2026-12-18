@@ -253,9 +253,7 @@
         </div>
         <div class="co-field co-pay"><label for="co-payment">Payment method</label>
           <select id="co-payment" name="payment">
-            <option>Cash on delivery</option>
-            <option>UPI on delivery</option>
-            <option>UPI link sent on WhatsApp</option>
+            <option value="cod">Cash on delivery</option>
           </select>
         </div>
         <button type="submit" class="co-submit" id="co-submit">Place order on WhatsApp</button>
@@ -351,7 +349,7 @@
     return { sub: sub, del: del, total: sub + del };
   }
   var busy = false, paySelect = document.getElementById('co-payment');
-  function isOnline() { return PAY.enabled && paySelect.value === 'online'; }
+  function isOnline() { return PAY.enabled && (paySelect.value === 'card' || paySelect.value === 'upi'); }
   function updatePayUi() {
     var online = isOnline(), t = totals();
     submit.textContent = online ? 'Pay ' + rupees(t.total) + ' securely' : 'Place order on WhatsApp';
@@ -366,9 +364,10 @@
     });
     if (c.delivery) DELIVERY = c.delivery;
     PAY = c.payments || PAY;
-    if (PAY.enabled && !paySelect.querySelector('option[value="online"]')) {
-      var o = document.createElement('option'); o.value = 'online'; o.textContent = 'Pay online now (UPI, cards)';
-      paySelect.insertBefore(o, paySelect.firstChild); paySelect.value = 'online';
+    if (PAY.enabled && !paySelect.querySelector('option[value="card"]')) {
+      [['card', 'Credit / debit card (pay now)'], ['upi', 'UPI (pay now)']].forEach(function (m) {
+        var o = document.createElement('option'); o.value = m[0]; o.textContent = m[1]; paySelect.appendChild(o);
+      });
     }
     render();
     if (cart.length && window.mkTrack) { var t0 = totals();
@@ -449,7 +448,7 @@
     }
     payOnline({
       name: v('co-name') + ' ' + v('co-surname'), phone: v('co-phone'), email: v('co-email'),
-      address: addr, delivery: when + ', ' + v('co-time'), note: v('co-note')
+      address: addr, delivery: when + ', ' + v('co-time'), note: v('co-note'), method: paySelect.value
     }, lines);
   });
 
@@ -478,7 +477,8 @@
         key: o.keyId, order_id: o.orderId, amount: o.amount, currency: o.currency,
         name: 'Maika', description: 'Homemade winter laddoos & spreads',
         image: location.origin + '/apple-touch-icon.png',
-        prefill: { name: customer.name, email: customer.email, contact: '+91' + customer.phone },
+        prefill: { name: customer.name, email: customer.email, contact: '+91' + customer.phone, method: customer.method },
+        config: { display: { blocks: { chosen: { name: customer.method === 'upi' ? 'Pay by UPI' : 'Pay by card', instruments: [{ method: customer.method }] } }, sequence: ['block.chosen'], preferences: { show_default_blocks: false } } },
         theme: { color: '#C5120E' },
         handler: function (resp) {
           status.textContent = 'Confirming your payment…';

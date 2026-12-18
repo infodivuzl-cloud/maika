@@ -523,3 +523,42 @@ body.menu-open .burger span { background: transparent; }
   .announce__group { flex-wrap: wrap; justify-content: center; }
   .announce__group span:nth-child(3)::after { content: none; }
 }
+
+/* ---------- Calmer red ----------
+   Red is kept for the logo, announcement bar, main banner, buttons, links and
+   active states. Lines, outlines and headings go neutral so red stands out. */
+:root { --rule: rgba(30, 18, 16, .14); --line: 1px solid var(--rule); }
+.site-header { border-bottom: 1px solid var(--rule); }
+.facts { border-bottom: 1px solid var(--rule); }
+.facts > div { border-color: var(--rule); }
+.facts b { color: var(--ink); }
+.sec__head h2, .h2, .pg-head h1, .sec--ink .sec__head h2 { color: var(--ink); }
+.sec--sand { border-color: var(--rule); }
+.sec--ink { border-top: 0; border-bottom: 0; }
+.card__num { color: var(--muted); }
+.card h3, .card h3 a { color: var(--ink); }
+.card h3 a:hover { color: var(--red); }
+.filters button { border-color: var(--rule); color: var(--ink); }
+.filters button:hover { border-color: var(--red); color: var(--red); }
+.filters button[aria-pressed="true"] { border-color: var(--red); }
+.ingr li { border: 1px solid var(--rule) !important; box-shadow: none; }
+.ingr b { color: var(--ink); }
+@media (max-width: 899px) { .ingr li { box-shadow: none; } }
+.steps h3 { color: var(--ink); }
+.story__text blockquote { color: var(--ink); }
+.faq summary::after { border-color: var(--rule); color: var(--ink); }
+.faq details[open] summary::after { border-color: var(--red); }
+.pd__num { color: var(--muted); }
+.pd h2 { color: var(--ink); }
+.pd dt { color: var(--muted); }
+.about-grid h3 { color: var(--ink); }
+.site-footer { border-top: 1px solid var(--rule); }
+.ft-col h2 { color: var(--ink); }
+.ft-social a { border-color: var(--rule); color: var(--ink); }
+.ft-bottom { border-top: 1px solid var(--rule); }
+.drawer { border-left-color: var(--rule); }
+.drawer__head h2, .ci__name, .cart-empty strong { color: var(--ink); }
+.drawer__close { border-color: var(--rule); color: var(--ink); }
+.qty, .more li { border-color: var(--rule); }
+.nav a, .mobile-nav nav a { color: var(--ink); }
+.nav a:hover, .nav a[aria-current="page"], .mobile-nav nav a:hover { color: var(--red); }

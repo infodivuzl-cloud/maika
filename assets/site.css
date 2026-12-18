@@ -470,10 +470,10 @@ body.menu-open .burger span { background: transparent; }
 
 /* Product detail rows */
 .pd { background: var(--paper); }
-.pd__media, .pd:nth-of-type(even) .pd__media { background: var(--cream); }
+.pd__media, .pd:nth-of-type(even) .pd__media { background: var(--paper); }
 .pd__num { color: var(--red); }
 .pd h2 { color: var(--red); }
-.pd dt { background: var(--cream); color: var(--red-deep); }
+.pd dt { background: var(--paper); color: var(--red); }
 
 /* About */
 .about-grid { background: var(--paper); }

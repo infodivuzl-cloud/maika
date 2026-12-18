@@ -437,14 +437,17 @@ body.menu-open .burger span { background: transparent; }
 .filters button:hover:not([aria-pressed="true"]) { background: var(--cream); }
 
 /* What goes in: the second red block */
-.sec--ink { background: var(--red); color: var(--cream); }
-.sec--ink .sec__head h2 { color: var(--cream); }
-.sec--ink .sec__head p { color: var(--cream); }
-.ingr { border-color: var(--cream); }
-.ingr li { border-color: var(--cream) !important; }
-.ingr b { color: var(--cream); }
-.ingr .hi { color: var(--pink); }
-.ingr p { color: var(--cream); }
+/* "What goes in": cream section, white ingredient cards */
+.sec--ink { background: var(--cream); color: var(--ink); border-top: 2px solid var(--red); border-bottom: 2px solid var(--red); }
+.sec--ink .sec__head h2 { color: var(--red); }
+.sec--ink .sec__head p { color: var(--ink); }
+.ingr { border: 0; gap: 16px; }
+.ingr li { background: var(--paper); border: 2px solid var(--red) !important; box-shadow: 6px 6px 0 var(--red); }
+.ingr b { color: var(--red); }
+.ingr b::after { content: ""; display: block; width: 36px; height: 5px; margin-top: 12px; background: var(--pink); }
+.ingr .hi { margin-top: 10px; color: var(--red-deep); font-weight: 600; }
+.ingr p { color: var(--ink); }
+@media (max-width: 899px) { .ingr { gap: 12px; } .ingr li { box-shadow: 4px 4px 0 var(--red); } }
 
 /* Steps */
 .steps li::before { background: var(--pink); color: var(--red-deep); border: 0; }

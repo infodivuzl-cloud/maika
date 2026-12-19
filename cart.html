@@ -203,7 +203,7 @@
 </header>
 
 <main class="co">
-  <h1>Contact details</h1>
+  <h1>Checkout</h1>
   <div class="co-grid">
 
     <form class="co-main" id="co-form" novalidate>
@@ -278,7 +278,7 @@
         </div>
         <button type="submit" class="co-submit" id="co-submit">Place order</button>
         <p class="co-secure" id="co-secure" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Secure payment by Razorpay: UPI, cards, net banking and wallets</p>
-        <p class="co-help" id="co-help">Orders open Jan&nbsp;1. We&rsquo;ll confirm your order and delivery on WhatsApp. See our <a href="/terms">Terms</a>, <a href="/refunds">Refund policy</a>, <a href="/shipping">Shipping policy</a> <a href="/privacy">Privacy Policy</a> and <a href="/cookies">Cookie Policy</a>.</p>
+        <p class="co-help" id="co-help"><span id="co-open">Orders open Jan&nbsp;1. </span>We&rsquo;ll confirm your order and delivery on WhatsApp. See our <a href="/terms">Terms</a>, <a href="/refunds">Refund policy</a>, <a href="/shipping">Shipping policy</a> <a href="/privacy">Privacy Policy</a> and <a href="/cookies">Cookie Policy</a>.</p>
         <p class="co-status" id="co-status" role="status" aria-live="polite"></p>
       </section>
     </form>
@@ -638,6 +638,7 @@
   render();
 })();
 </script>
+<script>if (Date.now() >= Date.parse('2027-01-01T00:00:00+05:30')) { var coOpen = document.getElementById('co-open'); if (coOpen) coOpen.remove(); }</script>
 <script src="/cookie-banner.js" defer></script>
 </body>
 </html>

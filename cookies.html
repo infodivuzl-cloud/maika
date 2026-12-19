@@ -74,7 +74,7 @@
 </head>
 <body>
 
-<div class="announce" role="region" aria-label="Announcements"><p class="sr">Orders open 1 January 2027. Delivery ₹79, free from ₹999. Made in pure batches.</p><div class="announce__track" aria-hidden="true"><div class="announce__group"><span>Orders open 1 January 2027</span><span>Delivery ₹79, free from ₹999</span><span>Made in pure batches</span><span>Orders open 1 January 2027</span><span>Delivery ₹79, free from ₹999</span><span>Made in pure batches</span><span>Orders open 1 January 2027</span><span>Delivery ₹79, free from ₹999</span><span>Made in pure batches</span></div><div class="announce__group"><span>Orders open 1 January 2027</span><span>Delivery ₹79, free from ₹999</span><span>Made in pure batches</span><span>Orders open 1 January 2027</span><span>Delivery ₹79, free from ₹999</span><span>Made in pure batches</span><span>Orders open 1 January 2027</span><span>Delivery ₹79, free from ₹999</span><span>Made in pure batches</span></div></div></div>
+<div class="announce" role="region" aria-label="Announcements"><p class="sr" data-after="Now taking orders. Delivery ₹79, free from ₹999. Made in pure batches.">Orders open 1 January 2027. Delivery ₹79, free from ₹999. Made in pure batches.</p><div class="announce__track" aria-hidden="true"><div class="announce__group"><span data-after="Now taking orders">Orders open 1 January 2027</span><span>Delivery ₹79, free from ₹999</span><span>Made in pure batches</span><span data-after="Now taking orders">Orders open 1 January 2027</span><span>Delivery ₹79, free from ₹999</span><span>Made in pure batches</span><span data-after="Now taking orders">Orders open 1 January 2027</span><span>Delivery ₹79, free from ₹999</span><span>Made in pure batches</span></div><div class="announce__group"><span data-after="Now taking orders">Orders open 1 January 2027</span><span>Delivery ₹79, free from ₹999</span><span>Made in pure batches</span><span data-after="Now taking orders">Orders open 1 January 2027</span><span>Delivery ₹79, free from ₹999</span><span>Made in pure batches</span><span data-after="Now taking orders">Orders open 1 January 2027</span><span>Delivery ₹79, free from ₹999</span><span>Made in pure batches</span></div></div></div>
 <header class="site-header">
   <div class="site-header__row">
     <a class="logo" href="/" aria-label="Maika, home"><svg class="mk-logo" viewBox="0 0 879 202" aria-hidden="true" focusable="false"><use href="/assets/maika-logo.svg#maika" fill="currentColor"/></svg></a>
@@ -92,7 +92,7 @@
 
 <main>
   <h1>Cookie Policy</h1>
-  <p class="pp-date">Last updated: 21 November 2026</p>
+  <p class="pp-date">Last updated: 19 December 2026</p>
 
   <div class="pp-box">
     <p><strong>In short:</strong> maika.food uses no advertising, tracking or analytics cookies. We only save what the site needs to work, like your cart, and it stays on your own device.</p>
@@ -105,14 +105,15 @@
   <ul>
     <li><strong>Your cart</strong> (local storage, <code>maika-cart</code>): the products and quantities you add, so your cart is still there when you come back. Kept until you empty your cart or clear your browser&rsquo;s site data.</li>
     <li><strong>Your delivery note</strong> (local storage, <code>maika-note</code>): saved only if you tick &ldquo;Save this note for my next orders&rdquo; at checkout.</li>
-    <li><strong>This notice</strong> (local storage, <code>maika-cookie-ok</code>): remembers that you pressed &ldquo;Okay&rdquo;, so we don&rsquo;t show it again.</li>
+    <li><strong>Your cookie choice</strong> (local storage, <code>maika-consent</code>): remembers your answer to our cookie notice, so we don&rsquo;t ask again.</li>
+    <li><strong>Product list</strong> (local storage, <code>maika-products</code>): a copy of our current products and prices, so pages load quickly. It holds no information about you.</li>
   </ul>
   <p>These are strictly necessary for the site to work. They are not sent to us, and we don&rsquo;t use them to follow you.</p>
 
   <h2>Cookies set by others</h2>
   <ul>
     <li><strong>Razorpay:</strong> when you choose to pay online, Razorpay&rsquo;s secure payment window opens and may set its own cookies to process the payment and prevent fraud. These are covered by Razorpay&rsquo;s own privacy and cookie policies.</li>
-    <li><strong>Google Fonts and Fontshare:</strong> provide the fonts on this site. They don&rsquo;t set cookies, but your browser contacts their servers when a page loads.</li>
+    <li><strong>Google Fonts:</strong> provides the fonts on this site. It doesn&rsquo;t set cookies, but your browser contacts their servers when a page loads.</li>
     <li><strong>Vercel:</strong> hosts this website and keeps short technical logs to run it securely. It doesn&rsquo;t set tracking cookies on maika.food.</li>
   </ul>
   <p>Links to WhatsApp and Instagram take you to those apps, where their own policies apply.</p>
@@ -161,7 +162,7 @@
 <aside class="drawer" id="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-title" aria-hidden="true">
   <div class="drawer__head"><h2 id="cart-title">Your cart</h2>
     <button type="button" class="drawer__close" aria-label="Close cart"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-  <p class="drawer__note">Orders open 1 January 2027. You choose your delivery date at checkout.</p>
+  <p class="drawer__note" data-after="You choose your delivery date at checkout.">Orders open 1 January 2027. You choose your delivery date at checkout.</p>
   <div class="drawer__body">
     <div class="cart-empty" hidden><strong>Your cart is empty</strong><p>Maa&rsquo;s winter sweets are waiting.</p><a class="btn" href="/products">Shop the range</a></div>
     <ul class="ci-list"></ul>

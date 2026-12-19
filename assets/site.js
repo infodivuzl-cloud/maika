@@ -1,6 +1,10 @@
 /* Maika shared script: phone menu, product filter, cart drawer.
    The cart is kept on this device (localStorage "maika-cart") and read by /cart (checkout). */
 (function () {
+  // Before 1 January 2027 the site says "Orders open 1 January 2027". From that date, swap those lines for their data-after text.
+  if (Date.now() >= Date.parse('2027-01-01T00:00:00+05:30')) {
+    document.querySelectorAll('[data-after]').forEach(function (el) { el.textContent = el.getAttribute('data-after'); });
+  }
   var body = document.body;
 
   /* ---------- Menu (button on all screens) ---------- */

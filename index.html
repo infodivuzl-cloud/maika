@@ -113,16 +113,16 @@
 .wgi-ribbon{display:block;width:100%;height:clamp(110px,15vw,190px);margin-bottom:8px}
 .wgi-ribbon text{font-family:var(--display);font-size:44px;fill:var(--logo-cream);letter-spacing:.04em}
 
-.wgi-wrap{max-width:1180px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+.wgi-wrap{max-width:var(--max,1320px);margin:0 auto;padding:0 var(--pad,clamp(16px,4vw,40px))}
 
 /* headline: each letter is a span added by the script */
-.wgi h2{font-family:var(--display);font-weight:400;font-size:clamp(40px,7.4vw,104px);line-height:.95;letter-spacing:.01em;margin:24px 0 14px;text-wrap:balance;text-transform:uppercase}
-.wgi h2 .w{display:inline-block;white-space:nowrap;margin-right:.28em}
+.wgi h2{font-family:'Baloo 2',var(--display);font-weight:800;font-size:clamp(30px,3.3vw,46px);line-height:1.05;letter-spacing:-.01em;margin:24px 0 6px;text-wrap:balance}
+.wgi h2 .w{display:inline-block;white-space:nowrap}
 .wgi h2 .l{display:inline-block;transform-origin:50% 100%;animation:wgi-letter .7s cubic-bezier(.2,1.6,.4,1) both;animation-delay:calc(var(--i)*45ms)}
 .wgi h2 .l:hover{animation:wgi-hop .5s cubic-bezier(.3,1.8,.5,1)}
 @keyframes wgi-letter{0%{transform:translateY(.55em) rotate(-10deg) scaleY(.6)}60%{transform:translateY(-.08em) rotate(3deg) scaleY(1.08)}100%{transform:none}}
 @keyframes wgi-hop{0%,100%{transform:none}40%{transform:translateY(-.22em) rotate(-6deg)}}
-.wgi-sub{font-size:clamp(17px,1.5vw,21px);margin:0 0 78px;max-width:60ch}
+.wgi-sub{font-size:17px;margin:0 0 80px;max-width:60ch}
 
 /* cards */
 .wgi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px}
@@ -135,7 +135,7 @@
 .wgi-card:hover,.wgi-card:focus-visible{transform:translate(-4px,-6px) rotate(0deg);box-shadow:12px 13px 0 var(--ink)}
 .wgi-card:focus-visible{outline:3px solid var(--red);outline-offset:4px}
 .wgi-card.is-on{background:var(--tint);transform:translate(-3px,-8px) rotate(0deg) scale(1.03);box-shadow:11px 13px 0 var(--ink)}
-.wgi-card h3{font-family:var(--display);font-weight:400;font-size:clamp(24px,2.3vw,31px);line-height:1;margin:0 62px 16px 0;letter-spacing:.01em;text-transform:uppercase}
+.wgi-card h3{font-family:'Baloo 2',var(--display);font-weight:800;font-size:clamp(24px,2vw,28px);line-height:1.05;margin:0 62px 12px 0;letter-spacing:-.005em}
 .wgi-card p{margin:0;font-size:17px;line-height:1.55}
 
 /* ingredient character, top corner of each card */
@@ -178,7 +178,7 @@
 .wgi-seg::after{content:"";position:absolute;inset:0;background:var(--red);transform-origin:0 50%;transform:scaleX(var(--p,0))}
 .wgi-seg.done::after{transform:scaleX(1)}
 .wgi-seg:focus-visible,.wgi-play:focus-visible,.wgi-btn:focus-visible{outline:3px solid var(--red);outline-offset:3px}
-.wgi-now{font-family:var(--display);font-size:15px;letter-spacing:.06em;min-width:9.5em}
+.wgi-now{font-family:'Baloo 2',var(--display);font-weight:800;font-size:18px;min-width:9.5em}
 
 /* chunky button */
 .wgi-btn{display:inline-block;margin:40px 0 0;padding:18px 30px;font-family:var(--display);font-size:clamp(16px,1.5vw,20px);letter-spacing:.05em;color:var(--logo-cream);background:var(--red);text-decoration:none;
@@ -287,7 +287,7 @@
   h.setAttribute('aria-label',h.textContent);
   h.innerHTML=h.textContent.trim().split(' ').map(function(word){
     return '<span class="w" aria-hidden="true">'+word.split('').map(function(ch){return '<span class="l" style="--i:'+(i++)+'">'+ch+'</span>';}).join('')+'</span>';
-  }).join('');
+  }).join(' ');
 
   /* 2. ribbon: slide the text along the wave, looping after one phrase */
   var run=root.querySelector('#wgi-run'), unit=root.querySelector('#wgi-measure').getComputedTextLength()||900, off=0, last=0;
@@ -304,7 +304,7 @@
     cur=n; p=0;
     cards.forEach(function(c,k){c.classList.toggle('is-on',k===n);});
     segs.forEach(function(s,k){s.classList.toggle('done',k<n); s.style.setProperty('--p',0);});
-    now.textContent=cards[n].querySelector('h3').textContent.toUpperCase();
+    now.textContent=cards[n].querySelector('h3').textContent;
   }
   function tick(t){
     if(!paused && prev){ p+=(t-prev)/HOLD; if(p>=1){ show((cur+1)%cards.length); } else segs[cur].style.setProperty('--p',p.toFixed(3)); }

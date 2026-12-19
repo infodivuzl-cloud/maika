@@ -227,6 +227,10 @@
     #print td, #print th { border: 1px solid #000; padding: 5px 7px; text-align: left; vertical-align: top; }
     #print .slip { page-break-after: always; }
     #print .slip:last-child { page-break-after: auto; }
+    #print .r { text-align: right; } #print th { width: 1%; white-space: nowrap; background: #eee; } #print table tr:first-child th { width: auto; }
+    #print .slip-top td { border: 0; padding: 0 0 8px; } #print .slip-top h1 { margin: 0 0 2px; }
+    #print .slip-sum { width: auto; min-width: 50%; margin-left: auto; } #print .slip-sum th { background: none; }
+    #print .slip-pay { border: 2px solid #000; padding: 8px 10px; font-size: 15px; margin: 8px 0; } #print .slip-from { font-size: 11px; margin: 8px 0 0; }
   }
 </style>
 </head>
@@ -597,12 +601,42 @@
 
   // packing slips
   function slipHtml(o) {
-    var c = o.customer;
-    return '<div class="slip"><h1>Maika · ' + h(o.number) + '</h1><p>Deliver on <b>' + h(day(o.deliveryDate, true)) + '</b>, ' + h(o.deliveryTime || '') + '</p>' +
-      '<table><tr><th>To</th><td><b>' + h(c.name) + '</b><br>+91 ' + h(c.phone) + '<br>' + h(c.address || '') + (c.note ? '<br>Note: ' + h(c.note) : '') + '</td></tr></table>' +
-      '<table><tr><th>Item</th><th>Pack</th><th>Qty</th><th>✓</th></tr>' + o.lines.map(function (l) { return '<tr><td>' + h(l.name) + '</td><td>' + h(l.pack) + '</td><td><b>' + l.qty + '</b></td><td></td></tr>'; }).join('') + '</table>' +
-      '<p><b>' + (o.paymentStatus === 'paid' ? 'PAID ONLINE: ' + inr(o.total) + ' (collect nothing)' : 'COLLECT CASH: ' + inr(o.total)) + '</b></p>' +
-      '<p>Thank you for ordering from Maika. Questions? WhatsApp +91 92206 60377</p></div>';
+    var c = o.customer || {}, lines = o.lines || [];
+    function row(k, v) { return v ? '<tr><th>' + k + '</th><td>' + v + '</td></tr>' : ''; }
+    function when(t) { if (!t) return ''; var x = new Date(t); return isNaN(x) ? '' : x.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }); }
+    var addr = [c.house, c.floor && 'Floor ' + c.floor, c.flat && 'Flat ' + c.flat, c.street].filter(Boolean).map(h).join(', ');
+    var city = c.city === 'other' ? '' : (c.city || '');
+    var place = addr ? addr + (city || c.pin ? '<br>' + h(city) + (c.pin ? (city ? ' ' : '') + '<b>PIN ' + h(c.pin) + '</b>' : '') : '') : h(c.address || '');
+    var paid = o.paymentStatus === 'paid', cod = o.payment === 'cod' || o.paymentStatus === 'cod';
+    var payLine = paid ? 'PAID ONLINE: ' + inr(o.total) + '. Collect nothing.'
+      : cod ? 'CASH ON DELIVERY: collect ' + inr(o.total)
+      : 'PAYMENT NOT RECEIVED (' + inr(o.total) + '). Check before sending.';
+    var payHow = paid ? 'Online' + (o.payment && o.payment !== 'cod' ? ' (' + h(o.payment === 'upi' ? 'UPI' : o.payment === 'card' ? 'card' : o.payment) + ')' : '') + (o.razorpayPaymentId ? '<br>Ref: ' + h(o.razorpayPaymentId) : '')
+      : cod ? 'Cash on delivery' : 'Online, not paid yet';
+    var jars = lines.reduce(function (t, l) { return t + (Number(l.qty) || 0); }, 0);
+    return '<div class="slip">' +
+      '<table class="slip-top"><tr><td><h1>Maika · Packing slip</h1>Order <b>' + h(o.number) + '</b></td><td class="r">Placed ' + h(when(o.createdAt)) + '</td></tr></table>' +
+      '<table>' +
+        row('Deliver on', '<b>' + h(day(o.deliveryDate, true)) + '</b>' + (o.deliveryTime ? ', ' + h(o.deliveryTime) : '')) +
+        row('Ship to', '<b>' + h(c.name) + '</b><br>' + place) +
+        row('Phone', c.phone ? '+91 ' + h(c.phone) : '') +
+        row('Email', h(c.email || '')) +
+        row('Customer note', h(c.note || '')) +
+        row('Courier', [o.courier, o.tracking && 'Tracking ' + o.tracking].filter(Boolean).map(h).join(', ')) +
+      '</table>' +
+      '<table><tr><th>Item</th><th>Pack</th><th class="r">Qty</th><th class="r">Price</th><th class="r">Amount</th><th>Packed ✓</th></tr>' +
+        lines.map(function (l) { return '<tr><td>' + h(l.name) + '</td><td>' + h(l.pack || '') + '</td><td class="r"><b>' + l.qty + '</b></td><td class="r">' + (l.unit != null ? inr(l.unit) : '') + '</td><td class="r">' + (l.total != null ? inr(l.total) : '') + '</td><td></td></tr>'; }).join('') +
+        '<tr><td colspan="2">Total jars</td><td class="r"><b>' + jars + '</b></td><td></td><td></td><td></td></tr>' +
+      '</table>' +
+      '<table class="slip-sum">' +
+        row('Subtotal', inr(o.subtotal)) +
+        (o.discount ? row('Discount' + (o.coupon ? ' (' + h(o.coupon) + ')' : ''), '−' + inr(o.discount)) : '') +
+        row('Delivery', o.delivery ? inr(o.delivery) : 'Free') +
+        row('Total', '<b>' + inr(o.total) + '</b>') +
+        row('Payment', payHow) +
+      '</table>' +
+      '<p class="slip-pay"><b>' + payLine + '</b></p>' +
+      '<p class="slip-from"><b>From:</b> Maika, Bareilly · +91 92206 60377 · eat@maika.food · maika.food · FSSAI Reg. No. 22726616000352<br>Thank you for ordering from Maika. Questions? WhatsApp +91 92206 60377.</p></div>';
   }
   function printNow(html) { $('print').innerHTML = html; window.print(); }
 

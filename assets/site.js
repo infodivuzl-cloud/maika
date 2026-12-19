@@ -21,20 +21,24 @@
   }
 
   /* ---------- Product filter (products page) ---------- */
-  var fbtns = document.querySelectorAll('[data-filter]');
+  var fbtns = document.querySelectorAll('[data-filter]'), FILTER = 'all';
+  function applyFilter() {
+    var n = 0;
+    document.querySelectorAll('.grid > li[data-cat]').forEach(function (li) {
+      var show = !li.dataset.gone && (FILTER === 'all' || li.dataset.cat === FILTER); li.hidden = !show; if (show) n++;
+    });
+    var c = document.querySelector('[data-count]'); if (c) c.textContent = n + (n === 1 ? ' product' : ' products');
+  }
   fbtns.forEach(function (btn) {
     btn.addEventListener('click', function () {
-      var f = btn.dataset.filter, n = 0;
+      FILTER = btn.dataset.filter;
       fbtns.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
-      document.querySelectorAll('.grid > li[data-cat]').forEach(function (li) {
-        var show = f === 'all' || li.dataset.cat === f; li.hidden = !show; if (show) n++;
-      });
-      var c = document.querySelector('[data-count]'); if (c) c.textContent = n + (n === 1 ? ' product' : ' products');
+      applyFilter();
     });
   });
 
-  /* ---------- Catalogue (from the cards on the page, then live prices from the API) ---------- */
-  /* Fallback list; prices are refreshed from api/_catalog.js below */
+  /* ---------- Catalogue: products, prices and photos come from the admin (/api/catalog) ---------- */
+  /* Fallback list for the first moment; the last catalogue seen is kept on this device (maika-products) */
   var CATALOG = [
     { id: 'pinni', name: 'Pinni', price: 349 },
     { id: 'panjiri', name: 'Panjiri', price: 329 },
@@ -42,22 +46,91 @@
     { id: 'dry-fruit-laddoo', name: 'Dry Fruit Laddoo', price: 449 },
     { id: 'chikki', name: 'Chikki', price: 249 }
   ];
-  var SHIP = { fee: 79, freeFrom: 999 };
+  var SHIP = { fee: 79, freeFrom: 999 }, PKEY = 'maika-products';
   function inr(n) { return '\u20b9' + Number(n).toLocaleString('en-IN'); }
   function product(id) { for (var i = 0; i < CATALOG.length; i++) if (CATALOG[i].id === id) return CATALOG[i]; return null; }
-  fetch('/api/catalog', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (c) {
-    if (!c) return;
-    CATALOG.forEach(function (p) {
-      var live = c.products && c.products[p.id];
-      if (c.products) p.soldOut = !live || live.available === false;
-      if (p.soldOut) document.querySelectorAll('[data-add="' + p.id + '"]').forEach(function (b) { b.disabled = true; b.textContent = 'Sold out'; b.classList.add('is-soldout'); });
-      if (!live) return;
-      p.price = live.price;
-      document.querySelectorAll('[data-price="' + p.id + '"]').forEach(function (e) { e.textContent = inr(live.price); });
-      document.querySelectorAll('[data-pack="' + p.id + '"]').forEach(function (e) { e.textContent = live.pack; });
+  function useProducts(map) {
+    Object.keys(map).forEach(function (id) {
+      var live = map[id], p = product(id);
+      if (!p) { p = { id: id }; CATALOG.push(p); }
+      p.name = live.name; p.price = live.price; p.image = live.image; p.soldOut = live.available === false;
     });
+    CATALOG.forEach(function (p) { if (!map[p.id]) p.soldOut = true; });
+  }
+  try { var cached = JSON.parse(localStorage.getItem(PKEY)); if (cached && typeof cached === 'object') useProducts(cached); } catch (e) {}
+
+  /* Cards on the home and products pages: update the ones in the page, add new products, hide removed ones */
+  function priceHtml(live) { return inr(live.price) + (live.mrp ? ' <s class="mrp">' + inr(live.mrp) + '</s>' : ''); }
+  function setText(root, sel, text) { var e = root.querySelector(sel); if (e && text != null) e.textContent = text; }
+  function fillCard(li, id, live) {
+    li.id = 'card-' + id; li.dataset.cat = live.category || li.dataset.cat || 'classic'; delete li.dataset.gone;
+    li.querySelectorAll('a[href^="/products#"]').forEach(function (a) { a.href = '/products#' + id; });
+    var img = li.querySelector('.card__media img'); if (img && live.image && img.getAttribute('src') !== live.image) img.src = live.image;
+    setText(li, 'h3 a', live.name); setText(li, '.card__ing', live.ing);
+    var media = li.querySelector('.card__media'), badge = media && media.querySelector('.card__badge');
+    if (live.bestseller && media && !badge) { badge = el('span', 'card__badge', 'Best seller'); media.appendChild(badge); }
+    if (!live.bestseller && badge) badge.remove();
+    li.querySelectorAll('[data-price]').forEach(function (e) { e.dataset.price = id; e.innerHTML = priceHtml(live); });
+    li.querySelectorAll('[data-pack]').forEach(function (e) { e.dataset.pack = id; e.textContent = live.pack; });
+    li.querySelectorAll('[data-add]').forEach(function (b) { b.dataset.add = id; b.setAttribute('aria-label', 'Add ' + live.name + ' to cart'); });
+  }
+  function fillDetail(a, id, live) {
+    a.id = id; a.hidden = false; a.setAttribute('aria-labelledby', 'pd-' + id);
+    var img = a.querySelector('.pd__media img'); if (img) { if (live.image && img.getAttribute('src') !== live.image) img.src = live.image; img.alt = 'Maika ' + live.name + ' jar'; }
+    var h2 = a.querySelector('h2'); if (h2) { h2.id = 'pd-' + id; h2.textContent = live.name; }
+    if (live.desc) setText(a, '.pd__desc', live.desc);
+    a.querySelectorAll('dt').forEach(function (dt) {
+      var dd = dt.nextElementSibling, k = dt.textContent.trim().toLowerCase(); if (!dd) return;
+      if (k === 'inside' && live.ing) dd.textContent = live.ing;
+      if (k === 'pack') dd.textContent = live.pack + ' jar';
+    });
+    var hb = a.querySelector('.pd__badge');
+    if (live.bestseller && !hb && h2) { hb = el('span', 'pd__badge', 'Best seller'); h2.parentNode.insertBefore(hb, h2); }
+    if (!live.bestseller && hb) hb.remove();
+    a.querySelectorAll('[data-price]').forEach(function (e) { e.dataset.price = id; e.innerHTML = priceHtml(live); });
+    a.querySelectorAll('[data-pack]').forEach(function (e) { e.dataset.pack = id; e.textContent = live.pack; });
+    a.querySelectorAll('[data-add]').forEach(function (b) { b.dataset.add = id; b.setAttribute('aria-label', 'Add ' + live.name + ' to cart'); });
+  }
+  function syncPage(map) {
+    var ids = Object.keys(map);
+    document.querySelectorAll('ul.grid').forEach(function (grid) {
+      var tpl = grid.querySelector('li[id^="card-"]'); if (!tpl) return;
+      tpl = tpl.cloneNode(true);
+      ids.forEach(function (id) {
+        var li = grid.querySelector('#card-' + CSS.escape(id));
+        if (!li) { li = tpl.cloneNode(true); var b = li.querySelector('.card__badge'); if (b) b.remove(); }
+        fillCard(li, id, map[id]); grid.appendChild(li);
+      });
+      grid.querySelectorAll('li[id^="card-"]').forEach(function (li) { if (!map[li.id.slice(5)]) { li.dataset.gone = '1'; li.hidden = true; } });
+    });
+    var first = document.querySelector('article.pd');
+    if (first) {
+      var box = first.parentNode, ptpl = first.cloneNode(true);
+      ids.forEach(function (id) {
+        var a = box.querySelector('article.pd#' + CSS.escape(id));
+        if (!a) { a = ptpl.cloneNode(true); var b = a.querySelector('.pd__badge'); if (b) b.remove(); }
+        fillDetail(a, id, map[id]); box.appendChild(a);
+      });
+      box.querySelectorAll('article.pd').forEach(function (a) { if (!map[a.id]) a.hidden = true; });
+    }
+    document.querySelectorAll('[data-add]').forEach(function (b) {
+      var p = product(b.dataset.add), out = !p || p.soldOut;
+      b.disabled = out; b.classList.toggle('is-soldout', out);
+      if (out) b.textContent = 'Sold out';
+      else if (b.classList.contains('is-soldout') || b.textContent === 'Sold out') b.textContent = '+ Add to cart';
+    });
+    applyFilter();
+    if (location.hash && !syncPage.jumped) { syncPage.jumped = true; var t = document.getElementById(location.hash.slice(1)); if (t && !t.hidden && t.matches('article.pd')) t.scrollIntoView(); }
+  }
+
+  fetch('/api/catalog', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (c) {
+    if (!c || !c.products) return;
+    useProducts(c.products);
+    try { localStorage.setItem(PKEY, JSON.stringify(c.products)); } catch (e) {}
+    syncPage(c.products);
     if (c.delivery) SHIP = c.delivery;
-    render();
+    cart = cart.filter(function (i) { return product(i.id); });
+    if (drawer) render();
   }).catch(function () {});
 
   /* ---------- Cart ---------- */
@@ -68,7 +141,7 @@
   function save() { try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch (e) {} }
   function find(id) { for (var i = 0; i < cart.length; i++) if (cart[i].id === id) return cart[i]; return null; }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-  function jar(id) { var i = el('img'); i.src = '/images/jar-' + id + '.webp'; i.alt = ''; i.loading = 'lazy'; return i; }
+  function jar(id) { var i = el('img'), p = product(id); i.src = (p && p.image) || '/images/jar-' + id + '.webp'; i.alt = ''; i.loading = 'lazy'; return i; }
 
   var drawer = document.getElementById('cart-drawer'), overlay = document.getElementById('cart-overlay');
   var counts = document.querySelectorAll('.cart-btn .count'), openers = document.querySelectorAll('[data-cart-open]');
@@ -158,13 +231,12 @@
     var again = list.querySelector('button[data-act="' + act + '"][data-id="' + id + '"]');
     (again || list.querySelector('button') || drawer.querySelector('.more button') || closeBtn).focus();
   });
-  document.querySelectorAll('[data-add]').forEach(function (btn) {
-    var label = btn.textContent;
-    btn.addEventListener('click', function () {
-      add(btn.dataset.add);
-      btn.classList.add('is-added'); btn.textContent = 'Added \u2713';
-      clearTimeout(btn._t); btn._t = setTimeout(function () { btn.classList.remove('is-added'); btn.textContent = label; }, 1600);
-    });
+  /* one listener for every Add button, including cards added from the admin */
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-add]'); if (!btn || btn.disabled) return;
+    add(btn.dataset.add);
+    btn.classList.add('is-added'); btn.textContent = 'Added \u2713';
+    clearTimeout(btn._t); btn._t = setTimeout(function () { btn.classList.remove('is-added'); btn.textContent = '+ Add to cart'; }, 1600);
   });
   /* keep tabs in step if the cart changes in another tab */
   window.addEventListener('storage', function (e) {

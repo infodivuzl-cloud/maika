@@ -5,11 +5,12 @@ const crypto = require('crypto');
 const { store } = require('./_store');
 const shop = require('./_shop');
 const notify = require('./_notify');
+const { PRODUCTS, CATEGORIES } = require('./_catalog');
 
 const COOKIE = 'maika_admin';
 const ADMIN_EMAIL = () => String(process.env.ADMIN_EMAIL || 'eat@maika.food').trim().toLowerCase(); // owner login with ADMIN_PASSWORD
 const SESSION_HOURS = 12;
-const OWNER_ONLY = ['refund', 'capture', 'product-save', 'delivery-save', 'coupon-save', 'coupon-delete', 'staff-save', 'staff-reset', 'staff-delete', 'backup', 'test-email'];
+const OWNER_ONLY = ['refund', 'capture', 'product-save', 'product-delete', 'product-image', 'delivery-save', 'coupon-save', 'coupon-delete', 'staff-save', 'staff-reset', 'staff-delete', 'backup', 'test-email'];
 
 const env = () => ({
   pw: process.env.ADMIN_PASSWORD || '',
@@ -102,6 +103,11 @@ async function changeStatus(s, o, status, by) {
 }
 
 const num = (v, min, max) => { if (v === '' || v == null) return null; const n = Math.round(Number(v)); if (!Number.isFinite(n) || n < min || n > max) throw bad('Please check the numbers.'); return n; };
+const slug = v => String(v || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+// A product photo: one of the site's own images, an uploaded one (/api/catalog?image=...) or an https link.
+const cleanImage = v => { v = String(v || '').trim().slice(0, 400); return /^\/(images\/[\w./-]+|api\/catalog\?image=[\w-]+)$/.test(v) || /^https:\/\/[^\s"'<>]+$/.test(v) ? v : ''; };
+const imageKey = url => (/^\/api\/catalog\?image=([\w-]+)$/.exec(url || '') || [])[1];
+async function dropImage(s, url) { const k = imageKey(url); if (k) await s.del('images', k).catch(() => {}); }
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -270,16 +276,45 @@ module.exports = async (req, res) => {
 
     // ---------- products ----------
     if (action === 'product-save' && isPost) {
-      const all = await shop.loadProducts(s), p = all[String(body.id || '')];
-      if (!p) return res.status(404).json({ error: 'Unknown product.' });
+      const all = await shop.loadProducts(s), isNew = body.isNew === true;
+      let id = String(body.id || '');
+      if (isNew) {
+        id = slug(body.id || body.name);
+        if (!/^[a-z0-9][a-z0-9-]{1,40}$/.test(id)) throw bad('Please give the product a name (letters and numbers).');
+        if (all[id]) throw bad('There is already a product called "' + all[id].name + '". Please use another name.');
+      } else if (!all[id]) return res.status(404).json({ error: 'This product was not found. Please reload the page.' });
+      const p = all[id] || {}, v = k => (k in body ? body[k] : p[k]);  // a field left out keeps its current value
       const next = {
-        name: shop.clip(body.name, 60) || p.name, pack: shop.clip(body.pack, 30) || p.pack,
-        price: num(body.price, 1, 100000), stock: num(body.stock, 0, 100000),
-        active: body.active !== false, soldOut: body.soldOut === true, desc: shop.clip(body.desc, 300), sort: p.sort,
+        name: shop.clip(v('name'), 60), pack: shop.clip(v('pack'), 30) || '250 g',
+        price: num(v('price'), 1, 100000), mrp: num(v('mrp'), 1, 100000), stock: num(v('stock'), 0, 100000),
+        category: CATEGORIES.includes(v('category')) ? v('category') : 'classic',
+        ing: shop.clip(v('ing'), 120), desc: shop.clip(v('desc'), 500), image: cleanImage(v('image')) || p.image || '',
+        bestseller: v('bestseller') === true, active: v('active') !== false, soldOut: v('soldOut') === true,
+        sort: num(v('sort'), 0, 999), deleted: false,
       };
+      if (!next.name) throw bad('Please add the product name.');
       if (next.price == null) throw bad('Please add a price.');
-      await s.put('products', p.id, next);
+      if (next.mrp != null && next.mrp < next.price) throw bad('MRP is the price before discount, so it should be more than the selling price. Leave it empty if there is no discount.');
+      if (next.sort == null) next.sort = isNew ? Math.max(0, ...Object.values(all).map(x => Number(x.sort) || 0)) + 1 : (p.sort || 1);
+      await s.put('products', id, next);
+      if (p.image && p.image !== next.image) await dropImage(s, p.image);
+      return res.status(200).json({ ok: true, id, product: Object.assign({ id }, next) });
+    }
+    if (action === 'product-delete' && isPost) {
+      const all = await shop.loadProducts(s), id = String(body.id || ''), p = all[id];
+      if (!p) return res.status(404).json({ error: 'This product was not found. Please reload the page.' });
+      if (PRODUCTS[id]) await s.put('products', id, { deleted: true });  // a starting product: remember it was removed
+      else await s.del('products', id);
+      await dropImage(s, p.image);
       return res.status(200).json({ ok: true });
+    }
+    if (action === 'product-image' && isPost) {
+      const type = String(body.type || ''), data = String(body.data || '').replace(/^data:[^,]*,/, '');
+      if (!['image/webp', 'image/jpeg', 'image/png'].includes(type)) throw bad('Please choose a JPG, PNG or WebP photo.');
+      if (!data || data.length > 2800000 || !/^[A-Za-z0-9+/=]+$/.test(data)) throw bad('This photo is too big. Please choose a smaller one.');
+      const key = 'p-' + Date.now().toString(36) + '-' + crypto.randomBytes(3).toString('hex');
+      await s.put('images', key, { type, b64: data });
+      return res.status(200).json({ ok: true, url: '/api/catalog?image=' + key });
     }
 
     // ---------- delivery days ----------

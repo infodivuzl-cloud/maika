@@ -101,6 +101,7 @@
   .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .filters input[type=search] { width: 230px; }
   .filters input[type=date] { width: 150px; }
+  .filters select { width: auto; min-width: 180px; }
 
   .tbl { width: 100%; border-collapse: collapse; background: var(--paper); border: 1.5px solid var(--line); border-radius: 14px; overflow: hidden; }
   .tbl th { padding: 10px 12px; background: var(--cream-soft); text-align: left; font-size: 12px; font-weight: 800; color: var(--muted); white-space: nowrap; }
@@ -123,10 +124,20 @@
   .mini a { color: var(--ink); text-decoration: none; font-weight: 600; }
 
   /* products */
-  .prod { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 14px; }
-  .prod img { width: 84px; height: 84px; object-fit: contain; border-radius: 12px; background: var(--cream-soft); }
-  .prod h3 { margin: 0 0 8px; font-size: 17px; }
-  .prod .grid3 { gap: 8px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .pcell { display: flex; align-items: center; gap: 12px; min-width: 200px; }
+  .pcell img { width: 52px; height: 52px; flex: none; object-fit: contain; border-radius: 10px; background: var(--cream-soft); }
+  .ptbl td { vertical-align: middle; }
+  .star-c { width: 44px; padding-right: 0 !important; }
+  .star { width: 36px; height: 36px; border: 0; border-radius: 50%; background: none; font-size: 22px; line-height: 1; color: #B9AEA9; cursor: pointer; }
+  .star:hover { background: var(--cream-soft); color: #C99700; }
+  .star.on { color: #E0A800; }
+  .pill.bs { background: #FFF1CC; color: #7A5600; }
+  .acts { white-space: nowrap; }
+  .acts .btn + .btn { margin-left: 6px; }
+  .sub-m { display: none; }
+  .pphoto { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 16px; align-items: start; }
+  .pphoto img { width: 120px; height: 120px; object-fit: contain; border-radius: 12px; background: var(--cream-soft); }
 
   /* calendar */
   .cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
@@ -188,6 +199,15 @@
     .tbl.resp td { padding: 0; border: 0; }
     .tbl.resp td.wide { grid-column: 1 / -1; }
     .tbl.resp td.r { text-align: right; }
+    .tbl.resp.ptbl tr { grid-template-columns: 40px 1fr 1fr; align-items: center; }
+    .tbl.resp.ptbl td { text-align: left; font-size: 13.5px; }
+    .tbl.resp.ptbl td:nth-child(1) { grid-area: 1 / 1; width: auto; }
+    .tbl.resp.ptbl td:nth-child(2) { grid-area: 1 / 2 / 2 / 4; }
+    .tbl.resp.ptbl td:nth-child(3) { grid-area: 2 / 2 / 3 / 4; }
+    .tbl.resp.ptbl td:nth-child(4) { grid-area: 3 / 2; } .tbl.resp.ptbl td:nth-child(5) { grid-area: 3 / 3; }
+    .tbl.resp.ptbl td:nth-child(6) { grid-area: 4 / 2; } .tbl.resp.ptbl td:nth-child(7) { grid-area: 4 / 3; }
+    .tbl.resp.ptbl td:nth-child(8) { grid-area: 5 / 1 / 6 / 4; text-align: right; margin-top: 6px; }
+    .ptbl .sub-m { display: inline; color: var(--muted); font-size: 12px; }
     .grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 599px) {
@@ -650,18 +670,100 @@
   };
 
   // ---------- products ----------
+  var CATS = { laddoo: 'Laddoos & Pinni', classic: 'Panjiri & Chikki' };
+  var SITE_IMAGES = ['pinni', 'panjiri', 'til-laddoo', 'dry-fruit-laddoo', 'chikki', 'goond-laddoo', 'haldi-laddoo', 'pistachio-spread'];
+  var PF = { q: '', cat: '' };
+  function prodById(id) { for (var i = 0; i < D.products.length; i++) if (D.products[i].id === id) return D.products[i]; return null; }
+  function prodState(p) { return !p.active ? ['Hidden', 'pay-pending'] : !p.available ? ['Sold out', 'pay-refunded'] : ['On sale', 'pay-paid']; }
   VIEWS.products = function (main) {
     if (!owner()) { main.innerHTML = head('Products') + '<div class="empty">Only an owner can change products.</div>'; return; }
-    main.innerHTML = head('Products', 'Prices, stock and availability. Changes show on the website within a minute.') +
-      '<div class="cards">' + D.products.map(function (p) {
-        return '<form class="card prod" data-form="product" data-id="' + h(p.id) + '"><img src="/images/jar-' + h(p.id) + '.webp" alt=""><div><h3>' + h(p.name) + '</h3>' +
-          '<div class="grid3"><label class="f"><span>Price (₹)</span><input type="number" name="price" min="1" value="' + h(p.price) + '" required></label>' +
-          '<label class="f"><span>Pack</span><input type="text" name="pack" value="' + h(p.pack) + '"></label>' +
-          '<label class="f"><span>Stock (jars)</span><input type="number" name="stock" min="0" value="' + (p.stock == null ? '' : h(p.stock)) + '" placeholder="Not counted"></label></div>' +
-          '<div class="row mt"><label class="chk small"><input type="checkbox" name="active"' + (p.active ? ' checked' : '') + '> On sale</label><label class="chk small"><input type="checkbox" name="soldOut"' + (p.soldOut ? ' checked' : '') + '> Sold out</label></div>' +
-          '<div class="row mt"><button class="btn btn--primary btn--sm" type="submit">Save</button><span class="small muted">' + (p.available ? 'Customers can order' : 'Customers cannot order') + '</span></div></div></form>';
-      }).join('') + '</div><p class="small muted mt2">Leave stock empty if you don\'t want to count jars. When stock reaches 0 the product shows as sold out. Stock goes down when an order is placed or paid, and back up when it is cancelled. Photos and product text are part of the website: ask to change those.</p>';
+    main.innerHTML = head('Products', 'Everything here shows on the website within a minute.', '<button class="btn btn--primary" data-act="prod-new">+ Add product</button>') +
+      '<div class="bar"><div class="filters"><input type="search" id="pf-q" placeholder="Search products" value="' + h(PF.q) + '" aria-label="Search products">' +
+      '<select id="pf-cat" aria-label="Category"><option value="">All categories</option>' + Object.keys(CATS).map(function (k) { return '<option value="' + k + '"' + (PF.cat === k ? ' selected' : '') + '>' + h(CATS[k]) + '</option>'; }).join('') + '</select></div>' +
+      '<span class="small muted">★ = Best seller (shows a badge on the website)</span></div><div id="pf-list"></div>';
+    drawProducts();
+    $('pf-q').addEventListener('input', function () { PF.q = this.value; drawProducts(); });
+    $('pf-cat').addEventListener('change', function () { PF.cat = this.value; drawProducts(); });
   };
+  function drawProducts() {
+    var box = $('pf-list'); if (!box) return;
+    var q = PF.q.trim().toLowerCase(), list = D.products.filter(function (p) {
+      return (!PF.cat || p.category === PF.cat) && (!q || (p.name + ' ' + (p.ing || '') + ' ' + p.id).toLowerCase().indexOf(q) >= 0);
+    });
+    if (!D.products.length) { box.innerHTML = '<div class="empty">No products yet. <button class="btn btn--sm btn--primary" data-act="prod-new">+ Add product</button></div>'; return; }
+    if (!list.length) { box.innerHTML = '<div class="empty">No products match.</div>'; return; }
+    box.innerHTML = '<table class="tbl resp ptbl"><thead><tr><th class="star-c"><span class="sr">Best seller</span></th><th>Product</th><th>Category</th><th class="r">Price</th><th class="r">MRP</th><th class="r">Stock</th><th>Status</th><th class="r">Actions</th></tr></thead><tbody>' +
+      list.map(function (p) {
+        var st = prodState(p);
+        return '<tr><td class="star-c"><button class="star' + (p.bestseller ? ' on' : '') + '" data-act="prod-star" data-id="' + h(p.id) + '" aria-pressed="' + Boolean(p.bestseller) + '" title="' + (p.bestseller ? 'Best seller: tap to remove' : 'Mark as best seller') + '" aria-label="Best seller: ' + h(p.name) + '">' + (p.bestseller ? '★' : '☆') + '</button></td>' +
+          '<td class="wide"><div class="pcell"><img src="' + h(p.image) + '" alt="" loading="lazy"><div><b>' + h(p.name) + '</b>' + (p.bestseller ? ' <span class="pill bs">Best seller</span>' : '') + '<span class="sub">' + h(p.pack) + (p.ing ? ' · ' + h(p.ing) : '') + '</span></div></div></td>' +
+          '<td><span class="sub-m">Category </span>' + h(CATS[p.category] || p.category) + '</td>' +
+          '<td class="r"><span class="sub-m">Price </span><b>' + inr(p.price) + '</b></td>' +
+          '<td class="r"><span class="sub-m">MRP </span>' + (p.mrp && p.mrp > p.price ? '<s>' + inr(p.mrp) + '</s>' : '<span class="muted">–</span>') + '</td>' +
+          '<td class="r"><span class="sub-m">Stock </span>' + (p.stock == null ? '<span class="muted">Not counted</span>' : '<b' + (p.stock <= 5 ? ' style="color:var(--red)"' : '') + '>' + p.stock + '</b>') + '</td>' +
+          '<td><span class="pill ' + st[1] + '">' + st[0] + '</span></td>' +
+          '<td class="r acts"><button class="btn btn--sm" data-act="prod-edit" data-id="' + h(p.id) + '">Edit</button><button class="btn btn--sm btn--danger" data-act="prod-del" data-id="' + h(p.id) + '">Delete</button></td></tr>';
+      }).join('') + '</tbody></table><p class="small muted mt2">Stock goes down when an order is placed or paid and back up when it is cancelled. Leave stock empty if you don\'t count jars. At 0 the product shows as sold out.</p>';
+  }
+  function productForm(p) {
+    var isNew = !p; p = p || { name: '', pack: '250 g', price: '', mrp: null, stock: null, category: 'laddoo', ing: '', desc: '', image: '', bestseller: false, active: true, soldOut: false, sort: null };
+    var html = '<header><h2 id="dr-title">' + (isNew ? 'Add a product' : 'Edit ' + h(p.name)) + '</h2><button class="btn btn--sm" data-close>Close</button></header>' +
+      '<form data-form="product" data-id="' + h(p.id || '') + '" data-new="' + isNew + '">' +
+      '<section><h4>Photo</h4><div class="pphoto"><img id="pp-img" src="' + h(p.image || '/images/maika-jars-900.webp') + '" alt=""><div>' +
+      '<label class="btn btn--sm">Upload photo<input type="file" id="pp-file" accept="image/*" hidden></label>' +
+      '<label class="f mt"><span>Or use a jar photo from the website</span><select id="pp-pick"><option value="">Choose…</option>' + SITE_IMAGES.map(function (k) { var u = '/images/jar-' + k + '.webp'; return '<option value="' + u + '"' + (p.image === u ? ' selected' : '') + '>' + h(k.replace(/-/g, ' ')) + '</option>'; }).join('') + '</select></label>' +
+      '<input type="hidden" name="image" value="' + h(p.image || '') + '"><p class="small muted" id="pp-msg" style="margin:6px 0 0">A jar on a plain or see-through background looks best.</p></div></div></section>' +
+      '<section><h4>Details</h4><label class="f"><span>Name *</span><input type="text" name="name" maxlength="60" value="' + h(p.name) + '" required></label>' +
+      '<div class="grid2 mt"><label class="f"><span>Category</span><select name="category">' + Object.keys(CATS).map(function (k) { return '<option value="' + k + '"' + (p.category === k ? ' selected' : '') + '>' + h(CATS[k]) + '</option>'; }).join('') + '</select></label>' +
+      '<label class="f"><span>Pack</span><input type="text" name="pack" maxlength="30" value="' + h(p.pack) + '" placeholder="250 g"></label></div>' +
+      '<label class="f mt"><span>What\'s inside (short line on the card)</span><input type="text" name="ing" maxlength="120" value="' + h(p.ing || '') + '" placeholder="e.g. Atta, desi ghee, gur, dry fruits"></label>' +
+      '<label class="f mt"><span>Description (products page)</span><textarea name="desc" maxlength="500">' + h(p.desc || '') + '</textarea></label></section>' +
+      '<section><h4>Price and stock</h4><div class="grid2"><label class="f"><span>Price (₹) *</span><input type="number" name="price" min="1" value="' + h(p.price) + '" required></label>' +
+      '<label class="f"><span>MRP (₹, optional)</span><input type="number" name="mrp" min="1" value="' + (p.mrp == null ? '' : h(p.mrp)) + '" placeholder="Shown crossed out"></label>' +
+      '<label class="f"><span>Stock (jars)</span><input type="number" name="stock" min="0" value="' + (p.stock == null ? '' : h(p.stock)) + '" placeholder="Not counted"></label>' +
+      '<label class="f"><span>Position on the website</span><input type="number" name="sort" min="0" max="999" value="' + (p.sort == null ? '' : h(p.sort)) + '" placeholder="Last"></label></div></section>' +
+      '<section><h4>On the website</h4><label class="chk"><input type="checkbox" name="bestseller"' + (p.bestseller ? ' checked' : '') + '> ★ Best seller badge</label>' +
+      '<label class="chk mt" style="display:flex"><input type="checkbox" name="active"' + (p.active ? ' checked' : '') + '> Show on the website</label>' +
+      '<label class="chk mt" style="display:flex"><input type="checkbox" name="soldOut"' + (p.soldOut ? ' checked' : '') + '> Sold out (shown, but can\'t be ordered)</label></section>' +
+      '<section><div class="row"><button class="btn btn--primary" type="submit">' + (isNew ? 'Add product' : 'Save changes') + '</button>' + (isNew ? '' : '<button class="btn btn--danger" type="button" data-act="prod-del" data-id="' + h(p.id) + '">Delete</button>') + '</div></section></form>';
+    openDrawer(html);
+    var f = $('drawer').querySelector('form');
+    function setImg(u) { f.elements.image.value = u; $('pp-img').src = u || '/images/maika-jars-900.webp'; }
+    $('pp-pick').addEventListener('change', function () { if (this.value) setImg(this.value); });
+    $('pp-file').addEventListener('change', function () {
+      var file = this.files && this.files[0]; if (!file) return;
+      var msg = $('pp-msg'); msg.textContent = 'Uploading…';
+      shrink(file).then(function (img) { return api('product-image', img); })
+        .then(function (d) { setImg(d.url); $('pp-pick').value = ''; msg.textContent = 'Photo uploaded. Press Save to use it.'; })
+        .catch(function (e) { msg.textContent = e.message || 'Could not upload the photo.'; fail(e); });
+    });
+  }
+  // Make a photo at most 1000 px wide/high before uploading (keeps see-through backgrounds as WebP).
+  function shrink(file) {
+    return new Promise(function (ok, no) {
+      var r = new FileReader();
+      r.onerror = function () { no(new Error('Could not read this photo.')); };
+      r.onload = function () {
+        var im = new Image();
+        im.onerror = function () { no(new Error('This file is not a photo we can use. Please choose a JPG or PNG.')); };
+        im.onload = function () {
+          var k = Math.min(1, 1000 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+          c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+          var x = c.getContext('2d'), url = '';
+          x.drawImage(im, 0, 0, c.width, c.height); url = c.toDataURL('image/webp', 0.85);
+          if (url.indexOf('data:image/webp') !== 0) { x.globalCompositeOperation = 'destination-over'; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); url = c.toDataURL('image/jpeg', 0.85); }
+          ok({ type: url.slice(5, url.indexOf(';')), data: url.slice(url.indexOf(',') + 1) });
+        };
+        im.src = r.result;
+      };
+      r.readAsDataURL(file);
+    });
+  }
+  function saveProduct(p, msg) {
+    return api('product-save', p).then(function (d) {
+      toast(msg || 'Saved'); return load().then(function () { return d; });
+    });
+  }
 
   // ---------- delivery dates ----------
   var DRAFT_CLOSED = null;
@@ -885,6 +987,10 @@
         .then(function () { toast('Marked as made'); route(); }).catch(function (err) { fail(err); route(); });
     }
     else if (act === 'export-customers') csv('maika-customers-' + D.today + '.csv', [['Name', 'Phone', 'Email', 'City', 'Orders', 'Spent', 'Last order']].concat(customers().map(function (c) { return [c.name, c.phone, c.email, c.city, c.orders.length, c.spent, when(c.last)]; })));
+    else if (act === 'prod-new') productForm(null);
+    else if (act === 'prod-edit') productForm(prodById(b.dataset.id));
+    else if (act === 'prod-star') { var sp = prodById(b.dataset.id); if (!sp) return; b.disabled = true; saveProduct(Object.assign({}, sp, { bestseller: !sp.bestseller }), sp.bestseller ? sp.name + ' is no longer a best seller' : sp.name + ' marked as best seller').catch(function (err) { b.disabled = false; fail(err); }); }
+    else if (act === 'prod-del') { var dp = prodById(b.dataset.id); if (!dp || !confirm('Delete ' + dp.name + '? It is removed from the website. Past orders keep it.')) return; api('product-delete', { id: dp.id }).then(function () { closeDrawer(); toast(dp.name + ' deleted'); return load(); }).catch(fail); }
     else if (act === 'coupon-new') couponForm(null);
     else if (act === 'coupon-edit') couponForm(D.coupons.filter(function (c) { return c.code === b.dataset.code; })[0]);
     else if (act === 'coupon-toggle') { var tc = D.coupons.filter(function (c) { return c.code === b.dataset.code; })[0]; api('coupon-save', Object.assign({}, tc, { active: !tc.active, isNew: false })).then(function () { toast(tc.active ? 'Code turned off' : 'Code turned on'); load(); }).catch(fail); }
@@ -904,8 +1010,9 @@
     var kind = f.dataset.form, btn = f.querySelector('[type=submit]'); if (btn) btn.disabled = true;
     var done = function () { if (btn) btn.disabled = false; };
     if (kind === 'product') {
-      api('product-save', { id: f.dataset.id, price: f.price.value, pack: f.pack.value, stock: f.stock.value, active: f.active.checked, soldOut: f.soldOut.checked })
-        .then(function () { toast('Saved'); return load(); }).catch(fail).then(done);
+      var fe = f.elements, pb = { id: f.dataset.id, isNew: f.dataset.new === 'true', bestseller: fe.bestseller.checked, active: fe.active.checked, soldOut: fe.soldOut.checked };
+      ['name', 'category', 'pack', 'ing', 'desc', 'price', 'mrp', 'stock', 'sort', 'image'].forEach(function (k) { pb[k] = fe[k].value; });
+      saveProduct(pb, pb.isNew ? pb.name + ' added' : 'Saved').then(function () { closeDrawer(); }).catch(fail).then(done);
     } else if (kind === 'delivery') {
       var body = { closed: DRAFT_CLOSED }; ['firstDate', 'leadDays', 'chipDays', 'dailyJars', 'fee', 'freeFrom'].forEach(function (k) { body[k] = f[k].value; });
       api('delivery-save', body).then(function () { toast('Delivery settings saved'); return load(); }).catch(fail).then(done);

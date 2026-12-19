@@ -136,6 +136,11 @@ body.menu-open .burger span::after { transform: translateY(-7px) rotate(-45deg);
 .card__buy { margin-top: 14px; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .card__price { font-size: 22px; font-weight: 800; }
 .card__pack { font-size: 14px; font-weight: 500; }
+.card__badge, .pd__badge { display: inline-block; padding: 5px 10px; background: var(--red); color: #fff; font: 800 11.5px/1.2 var(--body); letter-spacing: .06em; text-transform: uppercase; }
+.card__badge { position: absolute; top: 10px; left: 10px; z-index: 1; }
+.pd__badge { align-self: flex-start; }
+.pd[hidden] { display: none; }
+.mrp { margin-left: 6px; font-size: .62em; font-weight: 500; color: var(--muted); }
 .add { margin-top: 12px; width: 100%; min-height: 46px; border: var(--line); background: var(--yellow); color: var(--ink); font: 800 13.5px/1 var(--body); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; transition: background .15s ease, color .15s ease; }
 .add:hover { background: var(--ink); color: var(--yellow); }
 .add.is-added { background: var(--ink); color: var(--paper); }

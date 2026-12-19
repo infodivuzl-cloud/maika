@@ -1,5 +1,5 @@
 // Shop rules shared by checkout and admin: live products, delivery dates, coupons, pricing and saving orders.
-const { PRODUCTS, DELIVERY, MAX_QTY } = require('./_catalog');
+const { PRODUCTS, CATEGORIES, DELIVERY, MAX_QTY } = require('./_catalog');
 
 const STATUSES = ['new', 'confirmed', 'made', 'packed', 'dispatched', 'delivered', 'cancelled'];
 const STATUS_LABEL = { new: 'New', confirmed: 'Confirmed', made: 'Made', packed: 'Packed', dispatched: 'Dispatched', delivered: 'Delivered', cancelled: 'Cancelled' };
@@ -18,14 +18,37 @@ const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct
 const niceDate = iso => { if (!isIso(iso)) return String(iso || ''); const d = new Date(iso + 'T00:00:00Z'); return DAY[d.getUTCDay()] + ', ' + d.getUTCDate() + ' ' + MON[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); };
 
 // ---------- products ----------
+// Products: the starting list in _catalog.js, changed by what the admin saved (store "products").
+// A product added in the admin lives only in the store; a starting product deleted in the admin is saved as { deleted: true }.
+const TEXT = ['name', 'pack', 'category', 'ing', 'desc', 'image'];
+const jarImage = id => '/images/jar-' + id + '.webp';
 async function loadProducts(s) {
   const out = {};
-  Object.keys(PRODUCTS).forEach((id, i) => { out[id] = Object.assign({ id, sort: i + 1, active: true, soldOut: false, stock: null, desc: '' }, PRODUCTS[id]); });
-  if (s) (await s.list('products')).forEach(p => { if (out[p.id]) Object.assign(out[p.id], p, { id: p.id }); });
-  Object.values(out).forEach(p => { p.available = Boolean(p.active && !p.soldOut && (p.stock == null || p.stock > 0)); });
-  return out;
+  const base = (id, sort) => ({ id, sort, active: true, soldOut: false, stock: null, mrp: null, bestseller: false, category: 'classic', ing: '', desc: '', image: '' });
+  Object.keys(PRODUCTS).forEach((id, i) => { out[id] = Object.assign(base(id, i + 1), PRODUCTS[id], { image: jarImage(id) }); });
+  if (s) (await s.list('products')).forEach(p => {
+    if (!p || !p.id) return;
+    if (p.deleted) { delete out[p.id]; return; }
+    const saved = Object.assign({}, p);
+    TEXT.forEach(k => { if (saved[k] == null || saved[k] === '') delete saved[k]; });  // empty text keeps the starting text
+    delete saved._created; delete saved._updated; delete saved.deleted;
+    out[p.id] = Object.assign(out[p.id] || base(p.id, 100), saved, { id: p.id });
+  });
+  const list = Object.values(out).filter(p => p.name && Number(p.price) > 0);
+  list.forEach(p => {
+    if (!CATEGORIES.includes(p.category)) p.category = 'classic';
+    if (!p.image) p.image = '/images/maika-jars-900.webp';
+    p.available = Boolean(p.active && !p.soldOut && (p.stock == null || p.stock > 0));
+  });
+  list.sort((a, b) => (Number(a.sort) || 0) - (Number(b.sort) || 0) || a.name.localeCompare(b.name));
+  const sorted = {}; list.forEach(p => { sorted[p.id] = p; });
+  return sorted;
 }
-const publicProduct = p => ({ name: p.name, pack: p.pack, price: p.price, available: p.available, left: p.stock != null && p.stock > 0 && p.stock <= 5 ? p.stock : null });
+const publicProduct = p => ({
+  name: p.name, pack: p.pack, price: p.price, mrp: Number(p.mrp) > Number(p.price) ? Number(p.mrp) : null,
+  category: p.category, ing: p.ing || '', desc: p.desc || '', image: p.image, bestseller: Boolean(p.bestseller),
+  available: p.available, left: p.stock != null && p.stock > 0 && p.stock <= 5 ? p.stock : null,
+});
 
 // ---------- delivery settings and dates ----------
 async function loadDelivery(s) {
@@ -182,6 +205,6 @@ function orderText(o) {
 
 module.exports = {
   STATUSES, STATUS_LABEL, MAX_QTY, clip, inr, bad, todayIST, addDays, isIso, niceDate,
-  loadProducts, publicProduct, loadDelivery, dateInfo, checkDate, counts, jarsOf, couponUse, applyCoupon, priceItems,
+  loadProducts, publicProduct, jarImage, loadDelivery, dateInfo, checkDate, counts, jarsOf, couponUse, applyCoupon, priceItems,
   readCustomer, buildOrder, saveNew, moveStock, orderText,
 };

@@ -325,6 +325,13 @@
 
   function read(key, fallback) { try { var v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; } catch (e) { return fallback; } }
   function write(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+  /* products added in the admin: the last catalogue this device saw (saved by site.js) */
+  function addLive(id, live) {
+    var p = PRODUCTS[id] || (PRODUCTS[id] = { name: live.name, desc: live.ing || '', pack: live.pack, price: live.price });
+    p.name = live.name; p.price = live.price; p.pack = live.pack; p.image = live.image; p.available = live.available !== false; p.left = live.left || null;
+  }
+  var cachedProducts = read('maika-products', null);
+  if (cachedProducts && typeof cachedProducts === 'object') Object.keys(cachedProducts).forEach(function (id) { addLive(id, cachedProducts[id]); });
   var cart = read(CART_KEY, []);
   if (!Array.isArray(cart)) cart = [];
   cart = cart.filter(function (i) { return i && PRODUCTS[i.id] && i.qty > 0; });
@@ -340,7 +347,7 @@
     cart.forEach(function (it) {
       var p = PRODUCTS[it.id], li = el('li', 'co-item');
       var pic = el('div', 'co-item__img'), img = el('img');
-      img.src = 'images/jar-' + it.id + '.webp'; img.alt = ''; img.loading = 'lazy'; pic.appendChild(img);
+      img.src = p.image || '/images/jar-' + it.id + '.webp'; img.alt = ''; img.loading = 'lazy'; pic.appendChild(img);
       var info = el('div'); info.appendChild(el('h3', null, p.name));
       if (p.available === false) info.appendChild(el('p', 'co-sold', 'Sold out. Please remove it.'));
       else info.appendChild(el('p', null, p.pack + ' · ' + rupees(p.price) + ' each' + (p.left ? ' · only ' + p.left + ' left' : '')));
@@ -392,11 +399,8 @@
   var SAVES = false;
   fetch('/api/catalog', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (c) {
     if (!c) return;
-    Object.keys(PRODUCTS).forEach(function (id) {
-      var live = c.products && c.products[id];
-      if (live) { PRODUCTS[id].price = live.price; PRODUCTS[id].pack = live.pack; PRODUCTS[id].available = live.available !== false; PRODUCTS[id].left = live.left || null; }
-      else if (c.products) PRODUCTS[id].available = false;
-    });
+    if (c.products) { Object.keys(c.products).forEach(function (id) { addLive(id, c.products[id]); }); write('maika-products', c.products); }
+    Object.keys(PRODUCTS).forEach(function (id) { if (c.products && !c.products[id]) PRODUCTS[id].available = false; });
     if (c.delivery) DELIVERY = c.delivery;
     if (c.dates) { DATES = c.dates; buildDates(); }
     SAVES = Boolean(c.orders && c.orders.saved);

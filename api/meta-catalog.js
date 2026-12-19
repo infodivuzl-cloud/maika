@@ -23,9 +23,9 @@ module.exports = async (req, res) => {
   const rows = Object.keys(PRODUCTS).filter(id => PRODUCTS[id].active).map(id => {
     const p = PRODUCTS[id];
     return [
-      id, `Maika ${p.name} (${p.pack})`, `${ABOUT[id] || 'Homemade by Maika, in small batches.'} ${p.pack} jar.`,
+      id, `Maika ${p.name} (${p.pack})`, `${ABOUT[id] || (p.desc || 'Homemade by Maika, in small batches.')} ${p.pack} jar.`,
       !p.available ? 'out of stock' : preorder ? 'preorder' : 'in stock', preorder ? ORDERS_OPEN : '', 'new', `${p.price.toFixed(2)} INR`,
-      `${SITE}/#${id}`, `${SITE}/images/catalog/${id}.jpg`, 'Maika', 'Food, Beverages & Tobacco > Food Items', p.available ? (p.stock != null ? p.stock : 50) : 0,
+      `${SITE}/products#${id}`, ABOUT[id] ? `${SITE}/images/catalog/${id}.jpg` : (/^https:/.test(p.image) ? p.image : SITE + p.image), 'Maika', 'Food, Beverages & Tobacco > Food Items', p.available ? (p.stock != null ? p.stock : 50) : 0,
     ];
   });
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');

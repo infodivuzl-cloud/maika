@@ -4,7 +4,18 @@ const { MAX_QTY } = require('./_catalog');
 const { store } = require('./_store');
 const shop = require('./_shop');
 
+// GET /api/catalog?image=<key>: a product photo uploaded in the admin (saved in the store, never changes once saved).
+async function image(req, res) {
+  const key = String(req.query.image || ''), s = store();
+  const img = /^[\w-]{1,80}$/.test(key) && s ? await s.get('images', key).catch(() => null) : null;
+  if (!img || !img.b64) { res.setHeader('Cache-Control', 'public, max-age=60'); return res.status(404).send('Not found'); }
+  res.setHeader('Content-Type', img.type || 'image/webp');
+  res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+  return res.status(200).send(Buffer.from(img.b64, 'base64'));
+}
+
 module.exports = async (req, res) => {
+  if (req.query && req.query.image) return image(req, res);
   const pixelId = /^\d{10,20}$/.test(process.env.META_PIXEL_ID || '') ? process.env.META_PIXEL_ID : '';
   const keyId = process.env.RAZORPAY_KEY_ID || '';
   const enabled = Boolean(keyId && process.env.RAZORPAY_KEY_SECRET);

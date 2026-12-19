@@ -7,7 +7,7 @@ const fs = require('fs');
 const TABLE = 'maika_store';
 
 function supabase(url, key) {
-  const base = url.replace(/\/+$/, '') + '/rest/v1/' + TABLE;
+  const base = url.trim().replace(/\/+$/, '').replace(/\/rest\/v1$/, '') + '/rest/v1/' + TABLE; // accepts the URL with or without /rest/v1
   const headers = { apikey: key, 'Content-Type': 'application/json' };
   if (/^eyJ/.test(key)) headers.Authorization = 'Bearer ' + key; // legacy JWT keys; new sb_secret_ keys go in apikey only
   async function call(method, query, body, extra) {

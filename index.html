@@ -120,7 +120,7 @@
 .wgi{--cream:#FFFFFF;--logo-cream:#FFFFFF;--ink:#1C1310;--display:"Archivo Black","Arial Black",Impact,sans-serif;--body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;font-family:var(--body);color:var(--ink);position:relative;padding:0 0 88px;background:var(--cream);overflow:hidden}
 
 /* ribbon */
-.wgi-ribbon{display:block;width:100%;height:clamp(110px,15vw,190px);margin-bottom:8px}
+.wgi-ribbon{display:block;width:100%;height:clamp(110px,15.4vw,320px);margin-bottom:4px}
 .wgi-ribbon text{font-family:var(--display);font-size:44px;fill:var(--logo-cream);letter-spacing:.04em}
 
 .wgi-wrap{max-width:var(--max,1320px);margin:0 auto;padding:0 var(--pad,clamp(16px,4vw,40px))}
@@ -139,35 +139,18 @@
 @media (max-width:1020px){.wgi-grid{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:26px}}
 @media (max-width:560px){.wgi-grid{grid-template-columns:1fr;gap:20px}}
 .wgi-card{position:relative;background:var(--cream);border:3px solid var(--ink);border-radius:22px;padding:30px 26px 30px;box-shadow:7px 7px 0 var(--ink);
-  cursor:pointer;transform:rotate(var(--tilt));transition:transform .28s cubic-bezier(.3,1.6,.5,1),box-shadow .28s,background-color .35s;
+  transform:rotate(var(--tilt));transition:transform .28s cubic-bezier(.3,1.6,.5,1),box-shadow .28s,background-color .35s;
   animation:wgi-drop .9s cubic-bezier(.2,1.5,.4,1) both;animation-delay:calc(.25s + var(--n)*120ms)}
 @keyframes wgi-drop{0%{transform:translateY(70px) rotate(calc(var(--tilt) + 9deg)) scale(.86)}55%{transform:translateY(-10px) rotate(calc(var(--tilt) - 2deg)) scale(1.03)}100%{transform:rotate(var(--tilt))}}
-.wgi-card:hover,.wgi-card:focus-visible{transform:translate(-4px,-6px) rotate(0deg);box-shadow:12px 13px 0 var(--ink)}
-.wgi-card:focus-visible{outline:3px solid var(--red);outline-offset:4px}
-.wgi-card.is-on{background:var(--tint);transform:translate(-3px,-8px) rotate(0deg) scale(1.03);box-shadow:11px 13px 0 var(--ink)}
+.wgi-card:hover{transform:translate(-4px,-6px) rotate(0deg);box-shadow:12px 13px 0 var(--ink)}
 .wgi-card h3{font-family:'Baloo 2',var(--display);font-weight:800;font-size:clamp(24px,2vw,28px);line-height:1.05;margin:0 0 12px;letter-spacing:-.005em}
 .wgi-card p{margin:0;font-size:17px;line-height:1.55}
 
-/* progress pill: pause button + one segment per ingredient */
-.wgi-ctrl{display:flex;align-items:center;gap:14px;margin:46px 0 0;flex-wrap:wrap}
-.wgi-play{flex:none;width:52px;height:52px;border-radius:50%;border:3px solid var(--ink);background:var(--cream);box-shadow:4px 4px 0 var(--ink);cursor:pointer;display:grid;place-items:center;transition:transform .15s,box-shadow .15s}
-.wgi-play:hover{transform:translate(-1px,-2px);box-shadow:6px 7px 0 var(--ink)}
-.wgi-play:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink)}
-.wgi-play svg{width:20px;height:20px}
-.wgi-play .ic-play{display:none}
-.wgi-play[aria-pressed="true"] .ic-play{display:block}
-.wgi-play[aria-pressed="true"] .ic-pause{display:none}
-.wgi-segs{flex:1 1 280px;max-width:520px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:6px;border:3px solid var(--ink);border-radius:999px;background:var(--cream)}
-.wgi-seg{height:16px;border-radius:999px;border:0;padding:0;background:#E9E4DF;cursor:pointer;overflow:hidden;position:relative}
-.wgi-seg::after{content:"";position:absolute;inset:0;background:var(--red);transform-origin:0 50%;transform:scaleX(var(--p,0))}
-.wgi-seg.done::after{transform:scaleX(1)}
-.wgi-seg:focus-visible,.wgi-play:focus-visible,.wgi-btn:focus-visible{outline:3px solid var(--red);outline-offset:3px}
-.wgi-now{font-family:'Baloo 2',var(--display);font-weight:800;font-size:18px;min-width:9.5em}
-
 /* chunky button */
-.wgi-btn{display:inline-block;margin:40px 0 0;padding:18px 30px;font-family:var(--display);font-size:clamp(16px,1.5vw,20px);letter-spacing:.05em;color:var(--logo-cream);background:var(--red);text-decoration:none;
+.wgi-btn{display:inline-block;margin:46px 0 0;padding:18px 30px;font-family:var(--display);font-size:clamp(16px,1.5vw,20px);letter-spacing:.05em;color:var(--logo-cream);background:var(--red);text-decoration:none;
   border:3px solid var(--ink);border-radius:16px;box-shadow:6px 6px 0 var(--ink);transition:transform .16s cubic-bezier(.3,1.6,.5,1),box-shadow .16s}
 .wgi-btn:hover{transform:translate(-2px,-3px) rotate(-1.5deg);box-shadow:9px 10px 0 var(--ink)}
+.wgi-btn:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 .wgi-btn:active{transform:translate(6px,6px);box-shadow:0 0 0 var(--ink)}
 .wgi-btn span{display:inline-block;transition:transform .2s}
 .wgi-btn:hover span{transform:translateX(6px)}
@@ -175,7 +158,7 @@
 </style>
 
 <section class="wgi" id="inside" aria-labelledby="wgi-title">
-  <svg class="wgi-ribbon" viewBox="0 0 1600 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <svg class="wgi-ribbon" viewBox="0 -15 1600 245" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <path id="wgi-wave" d="M-200 118 C 0 30, 220 30, 420 104 S 820 182, 1020 96 S 1420 22, 1800 110" fill="none"/>
     <use href="#wgi-wave" stroke="#1C1310" stroke-width="82"/>
     <use href="#wgi-wave" stroke="#C5120E" stroke-width="72"/>
@@ -188,39 +171,25 @@
     <p class="wgi-sub">A short list of ingredients you can actually read.</p>
 
     <div class="wgi-grid">
-      <article class="wgi-card" tabindex="0" style="--n:0;--tilt:-1.6deg;--tint:#FFE38A;--badge:#C5120E">
+      <article class="wgi-card" style="--n:0;--tilt:-1.6deg;--tint:#FFE38A;--badge:#C5120E">
         <h3>Desi ghee</h3>
         <p>For roasting atta and binding laddoos, the way it’s done at home.</p>
       </article>
 
-      <article class="wgi-card" tabindex="0" style="--n:1;--tilt:1.2deg;--tint:#F7B955;--badge:#FFDE7A">
+      <article class="wgi-card" style="--n:1;--tilt:1.2deg;--tint:#F7B955;--badge:#FFDE7A">
         <h3>Gur</h3>
         <p>Jaggery for a deep, caramel sweetness in til laddoo, chikki and pinni.</p>
       </article>
 
-      <article class="wgi-card" tabindex="0" style="--n:2;--tilt:-1deg;--tint:#FFD9E3;--badge:#F76D95">
+      <article class="wgi-card" style="--n:2;--tilt:-1deg;--tint:#FFD9E3;--badge:#F76D95">
         <h3>Atta</h3>
         <p>Whole wheat flour, roasted slowly until it turns golden and nutty.</p>
       </article>
 
-      <article class="wgi-card" tabindex="0" style="--n:3;--tilt:1.7deg;--tint:#F9A8C0;--badge:#F0A63A">
+      <article class="wgi-card" style="--n:3;--tilt:1.7deg;--tint:#F9A8C0;--badge:#F0A63A">
         <h3>Nuts&nbsp;&amp; seeds</h3>
         <p>Almonds, cashews, peanuts and til, toasted before they go in.</p>
       </article>
-    </div>
-
-    <div class="wgi-ctrl">
-      <button class="wgi-play" type="button" aria-pressed="false" aria-label="Pause the ingredient highlight">
-        <svg class="ic-pause" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="2" width="5" height="16" rx="1.5" fill="#1C1310"/><rect x="12" y="2" width="5" height="16" rx="1.5" fill="#1C1310"/></svg>
-        <svg class="ic-play" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.500v15a1 1 0 0 0 1.5.900l12-7.500a1 1 0 0 0 0-1.800l-12-7.500A1 1 0 0 0 5 2.500z" fill="#1C1310"/></svg>
-      </button>
-      <div class="wgi-segs">
-        <button class="wgi-seg" type="button" aria-label="Show desi ghee"></button>
-        <button class="wgi-seg" type="button" aria-label="Show gur"></button>
-        <button class="wgi-seg" type="button" aria-label="Show atta"></button>
-        <button class="wgi-seg" type="button" aria-label="Show nuts and seeds"></button>
-      </div>
-      <span class="wgi-now" aria-live="polite"></span>
     </div>
 
     <a class="wgi-btn" href="/products">SHOP THE RANGE <span aria-hidden="true">→</span></a>
@@ -246,28 +215,6 @@
     last=t; requestAnimationFrame(ribbon);
   }
   if(!calm) requestAnimationFrame(ribbon);
-
-  /* 3. cards take turns: one is highlighted while its progress segment fills */
-  var cards=[].slice.call(root.querySelectorAll('.wgi-card')), segs=[].slice.call(root.querySelectorAll('.wgi-seg')),
-      play=root.querySelector('.wgi-play'), now=root.querySelector('.wgi-now'), cur=0, p=0, paused=calm, prev=0, HOLD=3600;
-  function show(n){
-    cur=n; p=0;
-    cards.forEach(function(c,k){c.classList.toggle('is-on',k===n);});
-    segs.forEach(function(s,k){s.classList.toggle('done',k<n); s.style.setProperty('--p',0);});
-    now.textContent=cards[n].querySelector('h3').textContent;
-  }
-  function tick(t){
-    if(!paused && prev){ p+=(t-prev)/HOLD; if(p>=1){ show((cur+1)%cards.length); } else segs[cur].style.setProperty('--p',p.toFixed(3)); }
-    prev=t; requestAnimationFrame(tick);
-  }
-  function setPaused(v){ paused=v; play.setAttribute('aria-pressed',String(v)); play.setAttribute('aria-label',v?'Play the ingredient highlight':'Pause the ingredient highlight'); }
-  play.addEventListener('click',function(){ setPaused(!paused); });
-  segs.forEach(function(s,k){ s.addEventListener('click',function(){ show(k); }); });
-  cards.forEach(function(c,k){
-    c.addEventListener('click',function(){ show(k); });
-    c.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); show(k); } });
-  });
-  setPaused(paused); show(0); requestAnimationFrame(tick);
 
   /* 4. replay the entrance each time the section scrolls back into view */
   if('IntersectionObserver' in window && !calm){

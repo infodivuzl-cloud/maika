@@ -414,6 +414,8 @@ body.menu-open .burger span { background: transparent; }
 .hero__media { background: var(--paper); padding-left: 0; }
 .hero__media picture { display: block; width: 100%; background: transparent; padding: clamp(24px, 3.6vw, 48px) clamp(16px, 2vw, 28px); }
 .hero__stamp { background: var(--pink); color: var(--red-deep); border: 0; }
+.hero__media img.hero__stamp { display: block; z-index: 1; width: clamp(130px, 13vw, 190px); max-width: none; filter: none; height: auto; border: 0; border-radius: 0; background: none; transform: rotate(-4deg); }
+@media (max-width: 899px) { .hero__media img.hero__stamp { width: 120px; top: 8px; right: 12px; } }
 @media (max-width: 899px) {
   .hero__text { border-bottom: 0; }
   .hero__media { padding: 0 16px 28px; }

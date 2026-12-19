@@ -27,7 +27,7 @@ const canEmail = () => Boolean(process.env.RESEND_API_KEY);
 
 function newOrder(o) {
   const how = o.paymentStatus === 'paid' ? 'PAID ' + inr(o.total) : 'Cash on delivery ' + inr(o.total);
-  return send(team(), `New order ${o.number}: ${how}, ${niceDate(o.deliveryDate)}`, orderText(o) + '\n\nOpen the admin: https://panel.maika.food/#orders/' + o.number);
+  return send(team(), `New order ${o.number}: ${how}, ${niceDate(o.deliveryDate)}`, orderText(o) + '\n\nOpen the admin: https://panel.maika.food/orders/' + o.number);
 }
 function confirmation(o) {
   if (!o.customer || !o.customer.email) return Promise.resolve({ sent: false });

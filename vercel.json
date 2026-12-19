@@ -36,7 +36,7 @@
       "permanent": false
     },
     {
-      "source": "/:path((?!api/|assets/|fonts/|images/|admin|favicon|apple-touch-icon).+)",
+      "source": "/:path((?!api/|assets/|fonts/|images/|admin|favicon|apple-touch-icon|dashboard|orders|batch|customers|products|dates|coupons|reports|payments|team).+)",
       "has": [
         {
           "type": "host",

@@ -3,7 +3,8 @@
   "trailingSlash": false,
   "git": {
     "deploymentEnabled": {
-      "website-v1": false
+      "website-v1": false,
+      "redesign-c": false
     }
   },
   "rewrites": [

@@ -5,382 +5,904 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Maika Admin</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#606212">
+<meta name="theme-color" content="#C5120E">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Lilita+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root { --ink: #606212; --ink-dark: #4A4B0E; --gold: #EDD03A; --gold-soft: #F6E7A6; --paper: #FFFBEA; --card: #FFFDF5; --line: rgba(96, 98, 18, .22); --muted: #6B6C3A; --red: #A3261B; --ok: #2F6B4F; }
+  :root { --red: #C5120E; --red-deep: #640907; --cream: #F6DDB4; --cream-soft: #FBEFD9; --pink: #F76D95; --ink: #1E1210; --muted: #6B5753; --paper: #FFFFFF; --bg: #FAF7F2; --line: rgba(30, 18, 16, .13); --ok: #1F6B45; --ok-bg: #DDF0E4; --warn-bg: #FFF1CC; --display: 'Archivo Black', 'Arial Black', sans-serif; --body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--paper); color: var(--ink-dark); font-family: 'Figtree', system-ui, sans-serif; font-size: 15px; line-height: 1.45; }
-  button, input, select { font: inherit; color: inherit; }
-  a { color: inherit; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.45; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  a { color: var(--red); }
   [hidden] { display: none !important; }
-  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 16px; border: 1.5px solid var(--ink); border-radius: 9px; background: var(--card); color: var(--ink-dark); font-weight: 700; font-size: 14px; text-decoration: none; cursor: pointer; white-space: nowrap; }
-  .btn:hover { background: var(--gold-soft); }
-  .btn--primary { background: var(--ink); color: var(--paper); }
-  .btn--primary:hover { background: var(--ink-dark); }
-  .btn--gold { background: var(--gold); border-color: var(--gold); }
-  .btn--danger { border-color: var(--red); color: var(--red); }
-  .btn--danger:hover { background: rgba(163, 38, 27, .08); }
+  :focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+  h1, h2, h3 { margin: 0; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); font-weight: 700; font-size: 14px; text-decoration: none; cursor: pointer; white-space: nowrap; }
+  .btn:hover { border-color: var(--ink); }
+  .btn--primary { background: var(--red); border-color: var(--red); color: #fff; }
+  .btn--primary:hover { background: var(--red-deep); border-color: var(--red-deep); }
+  .btn--ghost { border-color: transparent; background: transparent; }
+  .btn--danger { color: var(--red); border-color: rgba(197, 18, 14, .4); }
+  .btn--sm { min-height: 32px; padding: 0 10px; font-size: 13px; border-radius: 8px; }
   .btn:disabled { opacity: .5; cursor: not-allowed; }
+  input[type=text], input[type=email], input[type=password], input[type=tel], input[type=number], input[type=date], input[type=search], select, textarea { width: 100%; min-height: 40px; padding: 8px 11px; border: 1.5px solid var(--line); border-radius: 9px; background: var(--paper); font-size: 15px; }
+  textarea { min-height: 70px; resize: vertical; }
+  input:focus, select:focus, textarea:focus { border-color: var(--ink); outline: none; }
+  label.f { display: block; }
+  label.f > span { display: block; margin-bottom: 4px; font-size: 12px; font-weight: 700; color: var(--muted); }
+  .chk { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; }
+  .chk input { width: 18px; height: 18px; accent-color: var(--red); }
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 13px; }
+  .mt { margin-top: 14px; } .mt2 { margin-top: 24px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .spread { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
 
   /* login */
-  .login { min-height: 100svh; display: grid; place-items: center; padding: 24px; background: var(--ink); }
-  .login form { width: min(380px, 100%); padding: 32px 28px; border-radius: 18px; background: var(--paper); }
-  .login h1 { margin: 0 0 4px; font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: 34px; }
-  .login p { margin: 0 0 20px; color: var(--muted); }
-  .login label { display: block; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 6px; }
-  .login input { width: 100%; height: 46px; padding: 0 12px; border: 1.5px solid var(--ink); border-radius: 9px; background: var(--card); font-size: 16px; }
-  .login .btn { width: 100%; margin-top: 16px; min-height: 48px; }
+  .login { min-height: 100svh; display: grid; place-items: center; padding: 24px; background: var(--paper); }
+  .login form { width: min(400px, 100%); padding: 32px 28px; border: 1.5px solid var(--line); border-radius: 18px; background: var(--paper); box-shadow: 0 10px 40px rgba(30, 18, 16, .07); }
+  .login h1 { display: flex; align-items: flex-end; gap: 10px; margin-bottom: 6px; color: var(--red); font-family: var(--display); font-weight: 400; font-size: 24px; }
+  .login p.lead { margin: 0 0 20px; color: var(--muted); }
+  .login .f { margin-bottom: 12px; }
+  .login .btn--primary { width: 100%; min-height: 46px; margin-top: 6px; }
+  .login .links { margin-top: 14px; display: flex; justify-content: space-between; gap: 10px; font-size: 14px; }
+  .linkbtn { padding: 0; border: 0; background: none; color: var(--red); font-weight: 600; cursor: pointer; text-decoration: underline; }
   .msg { margin: 12px 0 0; font-size: 14px; font-weight: 600; color: var(--red); }
+  .msg.ok { color: var(--ok); }
   .msg:empty { display: none; }
+  .mk-logo { width: 104px; height: auto; display: block; color: var(--red); }
 
-  /* app shell */
-  .top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 24px; background: var(--ink); color: var(--gold); }
-  .top h1 { margin: 0; font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: 26px; line-height: 1; display: flex; align-items: center; gap: 10px; }
-  .mk-logo { width: 96px; height: auto; display: block; }
-  .login h1 { display: flex; align-items: flex-end; gap: 10px; color: var(--ink); }
-  .mk-logo--login { width: 130px; }
-  .badge { padding: 3px 9px; border-radius: 999px; background: var(--gold); color: var(--ink-dark); font-family: 'Figtree', sans-serif; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
-  .badge--test { background: #F3A9DD; }
-  .top .btn { min-height: 36px; border-color: var(--gold); background: transparent; color: var(--gold); }
-  .top .btn:hover { background: rgba(237, 208, 58, .14); }
-  .top-actions { display: flex; gap: 8px; }
-  main { max-width: 1240px; margin: 0 auto; padding: 22px 24px 60px; }
-  .updated { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+  /* shell */
+  .top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 22px; background: var(--paper); border-bottom: 1.5px solid var(--line); }
+  .top h1 { display: flex; align-items: flex-end; gap: 10px; font-family: var(--display); font-weight: 400; font-size: 18px; line-height: 1; }
+  .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; background: var(--cream); color: var(--ink); font-family: var(--body); font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+  .badge--test { background: #FFD6E2; }
+  .who { font-size: 13px; color: var(--muted); text-align: right; line-height: 1.25; }
+  .who b { color: var(--ink); display: block; }
+  .shell { display: grid; grid-template-columns: 210px minmax(0, 1fr); min-height: calc(100svh - 60px); }
+  .side { position: sticky; top: 60px; align-self: start; height: calc(100svh - 60px); overflow-y: auto; padding: 16px 12px; border-right: 1.5px solid var(--line); background: var(--paper); }
+  .side a { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px; margin-bottom: 2px; border-radius: 9px; color: var(--ink); font-weight: 600; text-decoration: none; }
+  .side a:hover { background: var(--bg); }
+  .side a[aria-current="page"] { background: var(--red); color: #fff; }
+  .side a .n { min-width: 22px; padding: 1px 6px; border-radius: 999px; background: var(--cream); color: var(--ink); font-size: 12px; font-weight: 800; text-align: center; }
+  main { padding: 22px 26px 70px; max-width: 1280px; width: 100%; }
+  .head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+  .head h2 { font-family: var(--display); font-weight: 400; font-size: 26px; line-height: 1.1; }
+  .head p { margin: 4px 0 0; color: var(--muted); }
 
-  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 22px; }
-  .kpi { padding: 16px 18px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--card); }
-  .kpi small { display: block; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-  .kpi strong { display: block; margin-top: 4px; font-size: 26px; font-weight: 800; line-height: 1.1; }
-  .kpi span { font-size: 13px; color: var(--muted); }
-  .kpi--open { background: var(--gold); border-color: var(--gold); }
-  .kpi--open small, .kpi--open span { color: var(--ink-dark); }
+  .card { padding: 18px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--paper); }
+  .card h3 { margin-bottom: 10px; font-size: 15px; font-weight: 800; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .kpi { padding: 14px 16px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--paper); }
+  .kpi small { display: block; font-size: 12px; font-weight: 700; color: var(--muted); }
+  .kpi strong { display: block; margin-top: 4px; font-size: 24px; font-weight: 800; line-height: 1.1; }
+  .kpi span { font-size: 12px; color: var(--muted); }
+  .kpi--hot { background: var(--red); border-color: var(--red); color: #fff; }
+  .kpi--hot small, .kpi--hot span { color: rgba(255, 255, 255, .85); }
+  .warn { padding: 14px 16px; border-radius: 12px; background: var(--warn-bg); margin-bottom: 18px; }
+  .warn h3 { font-size: 15px; margin-bottom: 6px; }
+  .warn ul { margin: 6px 0 0; padding-left: 20px; }
+  .checks { list-style: none; margin: 0; padding: 0; }
+  .checks li { display: flex; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+  .checks li:first-child { border-top: 0; }
+  .checks .ic { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 800; background: var(--ok-bg); color: var(--ok); }
+  .checks .ic.no { background: #FDE2E1; color: var(--red); }
 
   .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
-  .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
-  .tab { min-height: 36px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--card); font-size: 14px; font-weight: 700; cursor: pointer; }
-  .tab[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
-  .tab b { margin-left: 4px; font-weight: 800; opacity: .75; }
-  .tools { display: flex; gap: 8px; }
-  .tools input { height: 40px; width: 240px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 9px; background: var(--card); font-size: 15px; }
+  .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+  .tab { flex: none; min-height: 34px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--paper); font-size: 13px; font-weight: 700; cursor: pointer; }
+  .tab[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .tab b { margin-left: 3px; opacity: .7; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .filters input[type=search] { width: 230px; }
+  .filters input[type=date] { width: 150px; }
 
-  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1.5px solid var(--line); border-radius: 14px; overflow: hidden; }
-  th { padding: 10px 12px; background: var(--gold-soft); text-align: left; font-size: 12px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
-  td { padding: 12px; border-top: 1px solid var(--line); vertical-align: top; font-size: 14px; }
-  tbody tr { cursor: pointer; }
-  @media (hover: hover) { tbody tr:hover td { background: rgba(237, 208, 58, .12); } }
-  td .sub { display: block; font-size: 12px; color: var(--muted); }
+  .tbl { width: 100%; border-collapse: collapse; background: var(--paper); border: 1.5px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .tbl th { padding: 10px 12px; background: var(--cream-soft); text-align: left; font-size: 12px; font-weight: 800; color: var(--muted); white-space: nowrap; }
+  .tbl td { padding: 11px 12px; border-top: 1px solid var(--line); vertical-align: top; font-size: 14px; }
+  .tbl td.r, .tbl th.r { text-align: right; }
+  .tbl tr.click { cursor: pointer; }
+  @media (hover: hover) { .tbl tr.click:hover td { background: #FFF8EE; } }
+  .sub { display: block; font-size: 12px; color: var(--muted); }
   .amt { font-weight: 800; white-space: nowrap; }
-  .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 800; white-space: nowrap; }
-  .st-new { background: var(--gold); } .st-packed { background: #F8D78F; } .st-dispatched { background: #CCE9FF; }
-  .st-delivered { background: #CDE8D6; color: var(--ok); } .st-cancelled, .st-refunded { background: #F6D5D1; color: var(--red); }
-  .st-unpaid { background: #EEE; color: #555; }
-  .empty { padding: 40px 16px; text-align: center; color: var(--muted); background: var(--card); border: 1.5px dashed var(--line); border-radius: 14px; }
-  .note { margin-top: 26px; padding: 14px 16px; border-radius: 12px; background: var(--gold-soft); font-size: 14px; }
-  .prices { margin-top: 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
-  .prices div { padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); font-size: 14px; }
-  .prices b { display: block; font-size: 18px; }
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 800; white-space: nowrap; background: #EEE; }
+  .st-new { background: var(--red); color: #fff; } .st-confirmed { background: var(--cream); } .st-made { background: #FFE3B0; }
+  .st-packed { background: #FFD6E2; } .st-dispatched { background: #D7E9FF; } .st-delivered { background: var(--ok-bg); color: var(--ok); }
+  .st-cancelled { background: #EEE; color: #777; text-decoration: line-through; }
+  .pay-cod { background: #FFF1CC; } .pay-paid { background: var(--ok-bg); color: var(--ok); } .pay-pending { background: #EEE; color: #666; } .pay-refunded { background: #FDE2E1; color: var(--red); }
+  .empty { padding: 36px 16px; text-align: center; color: var(--muted); background: var(--paper); border: 1.5px dashed var(--line); border-radius: 14px; }
+  .barline { height: 8px; border-radius: 4px; background: var(--red); min-width: 2px; }
+  .mini { list-style: none; margin: 0; padding: 0; }
+  .mini li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+  .mini li:first-child { border-top: 0; }
+  .mini a { color: var(--ink); text-decoration: none; font-weight: 600; }
 
-  /* order detail drawer */
-  .shade { position: fixed; inset: 0; z-index: 20; background: rgba(30, 31, 4, .45); }
-  .drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: 21; width: min(520px, 100%); overflow-y: auto; background: var(--paper); box-shadow: -10px 0 40px rgba(30, 31, 4, .25); }
-  .drawer header { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 20px; background: var(--ink); color: var(--gold); }
-  .drawer header h2 { margin: 0; font-size: 18px; }
-  .drawer header .btn { min-height: 34px; border-color: var(--gold); background: transparent; color: var(--gold); }
+  /* products */
+  .prod { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 14px; }
+  .prod img { width: 84px; height: 84px; object-fit: contain; border-radius: 12px; background: var(--cream-soft); }
+  .prod h3 { margin: 0 0 8px; font-size: 17px; }
+  .prod .grid3 { gap: 8px; }
+
+  /* calendar */
+  .cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+  .cal button { min-height: 64px; padding: 6px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--paper); text-align: left; cursor: pointer; font-size: 12px; line-height: 1.25; }
+  .cal button b { display: block; font-size: 14px; }
+  .cal button.closed { background: #EEE; color: #888; text-decoration: line-through; }
+  .cal button.full { background: #FDE2E1; border-color: var(--red); }
+  .cal button.off { opacity: .45; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips span { display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 10px; border-radius: 999px; background: var(--cream-soft); font-size: 13px; font-weight: 600; }
+  .chips button { border: 0; background: none; cursor: pointer; font-weight: 800; color: var(--red); padding: 0 6px; }
+
+  /* batch */
+  .batch h3 { display: flex; justify-content: space-between; gap: 8px; font-size: 17px; }
+  .batch table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; }
+  .batch td { padding: 7px 0; border-top: 1px solid var(--line); font-size: 15px; }
+  .batch td.r { text-align: right; font-weight: 800; font-size: 18px; }
+  .batch tr.tot td { border-top: 2px solid var(--ink); font-weight: 800; }
+
+  /* drawer */
+  .shade { position: fixed; inset: 0; z-index: 20; background: rgba(30, 18, 16, .4); }
+  .drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: 21; width: min(560px, 100%); overflow-y: auto; background: var(--paper); box-shadow: -10px 0 40px rgba(30, 18, 16, .2); }
+  .drawer > header { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 20px; background: var(--paper); border-bottom: 1.5px solid var(--line); }
+  .drawer > header h2 { font-size: 18px; font-weight: 800; }
   .drawer section { padding: 16px 20px; border-bottom: 1px solid var(--line); }
-  .drawer h3 { margin: 0 0 8px; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .drawer h4 { margin: 0 0 8px; font-size: 12px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
   .kv { display: grid; grid-template-columns: 110px 1fr; gap: 6px 12px; margin: 0; font-size: 14px; }
   .kv dt { color: var(--muted); }
   .kv dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
-  .row { display: flex; flex-wrap: wrap; gap: 8px; }
-  .statusbtns .btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-  .track { display: flex; gap: 8px; margin-top: 10px; }
-  .track input { flex: 1; min-width: 0; height: 40px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 9px; background: var(--card); font-size: 15px; }
-  .toast { position: fixed; left: 50%; bottom: 22px; z-index: 30; transform: translateX(-50%); padding: 10px 16px; border-radius: 10px; background: var(--ink-dark); color: var(--paper); font-weight: 700; font-size: 14px; }
+  .stbtns { display: flex; flex-wrap: wrap; gap: 6px; }
+  .stbtns .btn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .items { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .items td { padding: 6px 0; border-top: 1px solid var(--line); }
+  .items td.r { text-align: right; white-space: nowrap; }
+  .items tr.t td { font-weight: 800; border-top: 2px solid var(--ink); }
+  .hist { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+  .hist li { padding: 6px 0; border-top: 1px solid var(--line); }
+  .hist li:first-child { border-top: 0; }
+  .qtygrid { display: grid; grid-template-columns: 1fr 90px; gap: 6px 10px; align-items: center; }
+  .secret { padding: 12px 14px; border-radius: 10px; background: var(--warn-bg); font-size: 15px; }
+  .secret code { font-size: 18px; font-weight: 800; user-select: all; }
+  .toast { position: fixed; left: 50%; bottom: 22px; z-index: 40; transform: translateX(-50%); max-width: calc(100% - 32px); padding: 10px 16px; border-radius: 10px; background: var(--ink); color: #fff; font-weight: 700; font-size: 14px; box-shadow: 0 6px 20px rgba(0, 0, 0, .2); }
+  .toast.err { background: var(--red); }
+  #print { display: none; }
 
+  @media (max-width: 1100px) { .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 899px) {
+    .shell { display: block; }
+    .side { position: sticky; top: 57px; z-index: 9; height: auto; display: flex; gap: 4px; overflow-x: auto; padding: 8px 12px; border-right: 0; border-bottom: 1.5px solid var(--line); scrollbar-width: none; }
+    .side a { flex: none; margin: 0; padding: 7px 11px; font-size: 14px; }
+    main { padding: 16px 14px 60px; }
     .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .tools input { width: 100%; }
-    .tools { width: 100%; }
-    table, thead, tbody, tr, td { display: block; }
-    thead { display: none; }
-    table { border: 0; background: none; }
-    tbody tr { margin-bottom: 10px; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--card); display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; }
-    td { padding: 0; border: 0; }
-    td.c-items { grid-column: 1 / -1; }
+    .filters, .filters input[type=search] { width: 100%; }
+    .filters input[type=date] { flex: 1; width: auto; }
+    .tbl.resp, .tbl.resp thead, .tbl.resp tbody, .tbl.resp tr, .tbl.resp td { display: block; }
+    .tbl.resp thead { display: none; }
+    .tbl.resp { border: 0; background: none; }
+    .tbl.resp tr { margin-bottom: 10px; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--paper); display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; }
+    .tbl.resp td { padding: 0; border: 0; }
+    .tbl.resp td.wide { grid-column: 1 / -1; }
+    .tbl.resp td.r { text-align: right; }
+    .grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 599px) {
-    .top { padding: 10px 14px; } .top h1 { font-size: 21px; white-space: nowrap; gap: 6px; }
-    .top .btn { padding: 0 10px; font-size: 13px; }
-    .prices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    main { padding: 16px 14px 48px; }
-    .kpi strong { font-size: 22px; }
+    .top { padding: 10px 14px; } .top h1 { font-size: 15px; gap: 6px; } .mk-logo { width: 84px; }
+    .who { display: none; }
+    .grid2 { grid-template-columns: 1fr; }
+    .cal { gap: 3px; } .cal button { min-height: 54px; padding: 4px; font-size: 11px; }
+    .head h2 { font-size: 22px; }
     .kv { grid-template-columns: 90px 1fr; }
+  }
+  @media print {
+    body { background: #fff; }
+    body > *:not(#print) { display: none !important; }
+    #print { display: block !important; font-size: 13px; color: #000; }
+    #print h1 { font-size: 20px; margin: 0 0 4px; } #print h2 { font-size: 15px; margin: 14px 0 6px; }
+    #print table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+    #print td, #print th { border: 1px solid #000; padding: 5px 7px; text-align: left; vertical-align: top; }
+    #print .slip { page-break-after: always; }
+    #print .slip:last-child { page-break-after: auto; }
   }
 </style>
 </head>
 <body>
 
 <div class="login" id="login" hidden>
-  <form id="login-form">
-    <h1><svg class="mk-logo mk-logo--login" role="img" aria-label="Maika" viewBox="0 0 879 202" focusable="false"><use href="/assets/maika-logo.svg#maika" fill="currentColor"/></svg> Admin</h1>
-    <p>Orders, payments and deliveries.</p>
-    <label for="pw">Password</label>
-    <input id="pw" type="password" autocomplete="current-password" required>
-    <button class="btn btn--primary" type="submit">Log in</button>
+  <form id="login-form" novalidate>
+    <h1><svg class="mk-logo" role="img" aria-label="Maika" viewBox="0 0 879 202" focusable="false"><use href="/assets/maika-logo.svg#maika" fill="currentColor"/></svg> Admin</h1>
+    <p class="lead">Orders, deliveries and the shop.</p>
+    <div id="lf-login">
+      <label class="f"><span>Email</span><input type="email" id="lf-email" autocomplete="username" placeholder="Leave empty for the master password"></label>
+      <label class="f"><span>Password</span><input type="password" id="lf-pw" autocomplete="current-password" required></label>
+      <button class="btn btn--primary" type="submit">Log in</button>
+      <div class="links"><button type="button" class="linkbtn" id="lf-forgot">Forgot password?</button></div>
+    </div>
+    <div id="lf-reset" hidden>
+      <label class="f"><span>Your email</span><input type="email" id="rf-email" autocomplete="username"></label>
+      <button class="btn" type="button" id="rf-send" style="width:100%">Email me a code</button>
+      <div id="rf-step2" hidden class="mt">
+        <label class="f"><span>6-digit code</span><input type="text" id="rf-code" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label>
+        <label class="f"><span>New password (10+ characters)</span><input type="password" id="rf-pw" autocomplete="new-password"></label>
+        <button class="btn btn--primary" type="button" id="rf-save">Set new password</button>
+      </div>
+      <div class="links"><button type="button" class="linkbtn" id="lf-back">Back to log in</button></div>
+    </div>
     <p class="msg" id="login-msg" role="alert"></p>
   </form>
 </div>
 
 <div id="app" hidden>
   <header class="top">
-    <h1><svg class="mk-logo" role="img" aria-label="Maika" viewBox="0 0 879 202" focusable="false"><use href="/assets/maika-logo.svg#maika" fill="currentColor"/></svg> Admin <span class="badge" id="mode-badge">Live</span></h1>
-    <div class="top-actions">
-      <button class="btn" type="button" id="refresh">Refresh</button>
-      <button class="btn" type="button" id="logout">Log out</button>
+    <h1><svg class="mk-logo" role="img" aria-label="Maika" viewBox="0 0 879 202" focusable="false"><use href="/assets/maika-logo.svg#maika" fill="currentColor"/></svg> Admin <span class="badge" id="mode-badge" hidden>Live</span></h1>
+    <div class="row">
+      <div class="who" id="who"></div>
+      <button class="btn btn--sm" type="button" id="refresh" title="Load the latest orders">Refresh</button>
+      <button class="btn btn--sm" type="button" id="logout">Log out</button>
     </div>
   </header>
-  <main>
-    <p class="updated" id="updated">Loading orders…</p>
-    <div class="kpis" id="kpis"></div>
-    <div class="bar">
-      <div class="tabs" id="tabs" role="toolbar" aria-label="Filter orders"></div>
-      <div class="tools">
-        <input type="search" id="search" placeholder="Search name, phone, order ID" aria-label="Search orders">
-        <button class="btn" type="button" id="export">Export CSV</button>
-      </div>
-    </div>
-    <div id="list"></div>
-    <div class="note">
-      <strong>Shown here:</strong> orders paid online through Razorpay. Cash-on-delivery orders still arrive in WhatsApp.
-      <div class="prices" id="prices"></div>
-      <p style="margin:10px 0 0">To change a price or the delivery charge, the one place is <code>api/_catalog.js</code> in the website code.</p>
-    </div>
-  </main>
+  <div class="shell">
+    <nav class="side" id="side" aria-label="Admin sections">
+      <a href="#dashboard">Dashboard</a>
+      <a href="#orders">Orders <span class="n" id="n-new" hidden></span></a>
+      <a href="#batch">Batch list</a>
+      <a href="#customers">Customers</a>
+      <a href="#products" data-owner>Products</a>
+      <a href="#dates" data-owner>Delivery dates</a>
+      <a href="#coupons" data-owner>Coupons</a>
+      <a href="#reports">Reports</a>
+      <a href="#payments">Online payments</a>
+      <a href="#team">Team &amp; setup</a>
+    </nav>
+    <main id="view" tabindex="-1"></main>
+  </div>
 </div>
 
 <div class="shade" id="shade" hidden></div>
-<aside class="drawer" id="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="d-title">
-  <header><h2 id="d-title">Order</h2><button class="btn" type="button" id="d-close">Close</button></header>
-  <div id="d-body"></div>
-</aside>
+<aside class="drawer" id="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="dr-title"></aside>
 <div class="toast" id="toast" role="status" hidden></div>
+<div id="print"></div>
 
 <script>
 (function () {
-  var API = '/api/admin?action=';
-  var state = { orders: [], products: {}, delivery: {}, tab: 'todo', q: '' };
-  var TABS = [
-    ['todo', 'To do'], ['dispatched', 'Dispatched'], ['delivered', 'Delivered'], ['cancelled', 'Cancelled / refunded'], ['unpaid', 'Unpaid'], ['all', 'All']
-  ];
-  var LABEL = { new: 'New', packed: 'Packed', dispatched: 'Dispatched', delivered: 'Delivered', cancelled: 'Cancelled', refunded: 'Refunded', unpaid: 'Unpaid' };
+  'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-  function inr(n) { return '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 }); }
-  function when(sec) { return new Date(sec * 1000).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); }
-  function toast(t) { var x = $('toast'); x.textContent = t; x.hidden = false; clearTimeout(x._t); x._t = setTimeout(function () { x.hidden = true; }, 2600); }
-  function call(action, opts) {
-    opts = opts || {};
-    return fetch(API + action, { method: opts.body ? 'POST' : 'GET', credentials: 'same-origin', headers: opts.body ? { 'Content-Type': 'application/json', 'X-Maika-Admin': '1' } : {}, body: opts.body ? JSON.stringify(opts.body) : undefined })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (r.status === 401 && action !== 'login') { showLogin(); } if (!r.ok) throw new Error(d.error || 'Something went wrong.'); return d; }); });
-  }
+  var D = { orders: [], products: [], delivery: {}, coupons: [], staff: [], today: '' }, ME = null, SETUP = {}, NEEDS_DB = false, PAYMENTS = null;
+  var STATUSES = ['new', 'confirmed', 'made', 'packed', 'dispatched', 'delivered', 'cancelled'];
+  var LABEL = { new: 'New', confirmed: 'Confirmed', made: 'Made', packed: 'Packed', dispatched: 'Dispatched', delivered: 'Delivered', cancelled: 'Cancelled' };
+  var NEXT = { new: 'confirmed', confirmed: 'made', made: 'packed', packed: 'dispatched', dispatched: 'delivered' };
+  var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MONS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var WA = '919220660377';
 
-  /* status of an order for the panel */
-  function payOf(o) { return o.payments.filter(function (p) { return p.status === 'captured' || p.status === 'authorized' || p.status === 'refunded'; })[0] || o.payments[0] || null; }
-  function statusOf(o) {
-    var p = payOf(o);
-    if (o.status !== 'paid' && !(p && (p.status === 'captured' || p.status === 'authorized'))) return 'unpaid';
-    if (p && p.refunded > 0 && p.refunded >= p.amount) return 'refunded';
-    return o.notes.fulfil || 'new';
+  // ---------- helpers ----------
+  function h(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function inr(n) { return '\u20b9' + Math.round(Number(n) || 0).toLocaleString('en-IN'); }
+  function ist(iso) { var t = Date.parse(iso); return isNaN(t) ? '' : new Date(t + 330 * 60000).toISOString().slice(0, 10); }
+  function addDays(d, n) { var x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
+  function day(d, long) { if (!d) return ''; var x = new Date(d + 'T00:00:00Z'); return DAYS[x.getUTCDay()] + ', ' + x.getUTCDate() + ' ' + MONS[x.getUTCMonth()] + (long ? ' ' + x.getUTCFullYear() : ''); }
+  function when(iso) { var t = Date.parse(iso); if (isNaN(t)) return ''; return new Date(t).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); }
+  function live(o) { return o.paymentStatus === 'cod' || o.paymentStatus === 'paid' || o.paymentStatus === 'refunded'; }
+  function counted(o) { return live(o) && o.status !== 'cancelled'; }
+  function jars(o) { return (o.lines || []).reduce(function (t, l) { return t + l.qty; }, 0); }
+  function itemsText(o) { return (o.lines || []).map(function (l) { return l.qty + ' × ' + l.name; }).join(', '); }
+  function pill(st) { return '<span class="pill st-' + h(st) + '">' + h(LABEL[st] || st) + '</span>'; }
+  function payPill(o) {
+    var t = o.paymentStatus === 'paid' ? 'Paid' : o.paymentStatus === 'refunded' ? 'Refunded' : o.paymentStatus === 'pending' ? 'Not paid' : (o.cashCollected ? 'Cash collected' : 'Cash due');
+    return '<span class="pill pay-' + h(o.paymentStatus) + '">' + t + '</span>';
   }
-  function inTab(o, tab) {
-    var s = statusOf(o);
-    if (tab === 'all') return true;
-    if (tab === 'todo') return s === 'new' || s === 'packed';
-    if (tab === 'cancelled') return s === 'cancelled' || s === 'refunded';
-    return s === tab;
+  function owner() { return ME && ME.role === 'owner'; }
+  function byNumber(n) { for (var i = 0; i < D.orders.length; i++) if (D.orders[i].number === n) return D.orders[i]; return null; }
+  function waLink(phone, text) { return 'https://wa.me/91' + String(phone || '').replace(/\D/g, '').slice(-10) + (text ? '?text=' + encodeURIComponent(text) : ''); }
+  function toast(msg, err) { var t = $('toast'); t.textContent = msg; t.className = 'toast' + (err ? ' err' : ''); t.hidden = false; clearTimeout(t._t); t._t = setTimeout(function () { t.hidden = true; }, err ? 5000 : 2600); }
+  function csv(name, rows) {
+    var txt = rows.map(function (r) { return r.map(function (v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(','); }).join('\n');
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + txt], { type: 'text/csv' })); a.download = name; document.body.appendChild(a); a.click(); a.remove();
   }
-  function matches(o, q) {
-    if (!q) return true;
-    var n = o.notes;
-    return [o.id, n.customer, n.phone, n.email, n.items, n.address].join(' ').toLowerCase().indexOf(q) >= 0;
-  }
-
-  function renderKpis() {
-    var now = Date.now() / 1000, day = 86400;
-    var istMidnight = (function () { var d = new Date(Date.now() + 5.5 * 3600e3); d.setUTCHours(0, 0, 0, 0); return d.getTime() / 1000 - 5.5 * 3600; })();
-    var paid = state.orders.filter(function (o) { var s = statusOf(o); return s !== 'unpaid' && s !== 'refunded' && s !== 'cancelled'; });
-    function sum(from) { var l = paid.filter(function (o) { return o.created >= from; }); return [l.reduce(function (t, o) { return t + (o.paid || o.amount); }, 0), l.length]; }
-    var t = sum(istMidnight), w = sum(now - 7 * day), m = sum(now - 30 * day);
-    var open = state.orders.filter(function (o) { return inTab(o, 'todo'); }).length;
-    var k = $('kpis'); k.textContent = '';
-    [['Today', t], ['Last 7 days', w], ['Last 30 days', m]].forEach(function (x) {
-      var d = el('div', 'kpi'); d.appendChild(el('small', null, x[0])); d.appendChild(el('strong', null, inr(x[1][0])));
-      d.appendChild(el('span', null, x[1][1] + (x[1][1] === 1 ? ' order' : ' orders'))); k.appendChild(d);
-    });
-    var d = el('div', 'kpi kpi--open'); d.appendChild(el('small', null, 'To pack & send')); d.appendChild(el('strong', null, String(open))); d.appendChild(el('span', null, 'paid, not yet dispatched')); k.appendChild(d);
-  }
-  function renderTabs() {
-    var t = $('tabs'); t.textContent = '';
-    TABS.forEach(function (x) {
-      var b = el('button', 'tab', x[1]); b.type = 'button'; b.setAttribute('aria-pressed', state.tab === x[0] ? 'true' : 'false');
-      b.appendChild(el('b', null, String(state.orders.filter(function (o) { return inTab(o, x[0]); }).length)));
-      b.addEventListener('click', function () { state.tab = x[0]; render(); }); t.appendChild(b);
+  function api(action, body) {
+    return fetch('/api/admin?action=' + action, {
+      method: body ? 'POST' : 'GET', credentials: 'same-origin',
+      headers: body ? { 'Content-Type': 'application/json', 'x-maika-admin': '1' } : {},
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (r.status === 401 && action !== 'login') { showLogin('Please log in again.'); throw new Error('Please log in again.'); }
+        if (!r.ok) { var e = new Error(d.error || 'Something went wrong.'); e.data = d; throw e; }
+        return d;
+      });
     });
   }
-  function visible() { var q = state.q.trim().toLowerCase(); return state.orders.filter(function (o) { return inTab(o, state.tab) && matches(o, q); }); }
-  function renderList() {
-    var list = $('list'); list.textContent = '';
-    var rows = visible();
-    if (!rows.length) { list.appendChild(el('div', 'empty', state.orders.length ? 'No orders here.' : 'No online orders yet. They will appear here as soon as someone pays.')); return; }
-    var table = el('table'), thead = el('thead'), tr = el('tr');
-    ['Date', 'Customer', 'Items', 'Delivery', 'Amount', 'Status'].forEach(function (h) { tr.appendChild(el('th', null, h)); });
-    thead.appendChild(tr); table.appendChild(thead);
-    var tb = el('tbody');
-    rows.forEach(function (o) {
-      var n = o.notes, s = statusOf(o), r = el('tr');
-      r.tabIndex = 0; r.setAttribute('aria-label', 'Open order ' + o.id);
-      var c1 = el('td'); c1.appendChild(document.createTextNode(when(o.created))); c1.appendChild(el('span', 'sub', o.id));
-      var c2 = el('td'); c2.appendChild(document.createTextNode(n.customer || '(no name)')); c2.appendChild(el('span', 'sub', n.phone || ''));
-      var c3 = el('td', 'c-items', (n.items || '').replace(/; /g, ' · '));
-      var c4 = el('td'); c4.appendChild(document.createTextNode((n.delivery || '').split(',').slice(0, 2).join(',')));
-      var c5 = el('td', 'amt', inr(o.paid || o.amount));
-      var c6 = el('td'); c6.appendChild(el('span', 'pill st-' + s, LABEL[s] || s));
-      [c1, c2, c3, c4, c5, c6].forEach(function (c) { r.appendChild(c); });
-      r.addEventListener('click', function () { openOrder(o.id); });
-      r.addEventListener('keydown', function (e) { if (e.key === 'Enter') openOrder(o.id); });
-      tb.appendChild(r);
-    });
-    table.appendChild(tb); list.appendChild(table);
+  function fail(e) { toast(e.message || 'Something went wrong.', true); }
+
+  // ---------- login ----------
+  function showLogin(msg) {
+    $('app').hidden = true; $('login').hidden = false; closeDrawer();
+    $('login-msg').className = 'msg'; $('login-msg').textContent = msg || '';
+    setTimeout(function () { ($('lf-email').value ? $('lf-pw') : $('lf-email')).focus(); }, 0);
   }
-  function renderPrices() {
-    var p = $('prices'); p.textContent = '';
-    Object.keys(state.products).forEach(function (id) { var x = state.products[id], d = el('div'); d.appendChild(el('b', null, inr(x.price))); d.appendChild(document.createTextNode(x.name + ' · ' + x.pack)); p.appendChild(d); });
-    if (state.delivery.fee != null) { var d = el('div'); d.appendChild(el('b', null, inr(state.delivery.fee))); d.appendChild(document.createTextNode('Delivery, free from ' + inr(state.delivery.freeFrom))); p.appendChild(d); }
-  }
-  function render() { renderKpis(); renderTabs(); renderList(); renderPrices(); }
-
-  /* order detail */
-  var current = null, lastFocus = null;
-  function kv(dl, k, v) { if (!v) return; dl.appendChild(el('dt', null, k)); dl.appendChild(el('dd', null, v)); }
-  function openOrder(id) {
-    var o = state.orders.filter(function (x) { return x.id === id; })[0]; if (!o) return;
-    current = o; lastFocus = document.activeElement;
-    var n = o.notes, s = statusOf(o), p = payOf(o), body = $('d-body'); body.textContent = '';
-    $('d-title').textContent = (n.customer || 'Order') + ' · ' + inr(o.paid || o.amount);
-
-    var sec = el('section'); sec.appendChild(el('h3', null, 'Status'));
-    var sb = el('div', 'row statusbtns');
-    if (s === 'unpaid') sb.appendChild(el('span', 'pill st-unpaid', 'Not paid. Follow up with the customer if needed.'));
-    else if (s === 'refunded') sb.appendChild(el('span', 'pill st-refunded', 'Refunded'));
-    else ['new', 'packed', 'dispatched', 'delivered', 'cancelled'].forEach(function (x) {
-      var b = el('button', 'btn', LABEL[x]); b.type = 'button'; b.setAttribute('aria-pressed', s === x ? 'true' : 'false');
-      b.addEventListener('click', function () { save({ status: x }); }); sb.appendChild(b);
-    });
-    sec.appendChild(sb);
-    if (s !== 'unpaid' && s !== 'refunded') {
-      var tr = el('div', 'track'), ti = el('input'); ti.placeholder = 'Courier + tracking number'; ti.value = n.tracking || ''; ti.setAttribute('aria-label', 'Tracking number');
-      var tbtn = el('button', 'btn btn--primary', 'Save'); tbtn.type = 'button'; tbtn.addEventListener('click', function () { save({ tracking: ti.value }); });
-      tr.appendChild(ti); tr.appendChild(tbtn); sec.appendChild(tr);
-    }
-    body.appendChild(sec);
-
-    sec = el('section'); sec.appendChild(el('h3', null, 'Customer'));
-    var dl = el('dl', 'kv'); kv(dl, 'Name', n.customer); kv(dl, 'Phone', n.phone); kv(dl, 'Email', n.email); kv(dl, 'Address', n.address); kv(dl, 'Delivery', n.delivery); kv(dl, 'Note', n.note);
-    sec.appendChild(dl);
-    var phone = String(n.phone || '').replace(/\D/g, '').slice(-10);
-    if (phone) {
-      var row = el('div', 'row'); row.style.marginTop = '12px';
-      var msg = 'Hi ' + (n.customer || '').split(' ')[0] + ', this is Maika. ' + ({ packed: 'Your order is packed and will be dispatched soon.', dispatched: 'Your order is on its way!' + (n.tracking ? ' Tracking: ' + n.tracking : ''), delivered: 'Hope you are enjoying your order! We would love to hear what you think.' }[s] || 'Thank you for your order. We are preparing it fresh for you.');
-      var wa = el('a', 'btn btn--gold', 'WhatsApp customer'); wa.href = 'https://wa.me/91' + phone + '?text=' + encodeURIComponent(msg); wa.target = '_blank'; wa.rel = 'noopener';
-      var tel = el('a', 'btn', 'Call'); tel.href = 'tel:+91' + phone;
-      row.appendChild(wa); row.appendChild(tel); sec.appendChild(row);
-    }
-    body.appendChild(sec);
-
-    sec = el('section'); sec.appendChild(el('h3', null, 'Order'));
-    dl = el('dl', 'kv'); kv(dl, 'Items', (n.items || '').replace(/; /g, '\n')); kv(dl, 'Subtotal', n.subtotal_inr && inr(n.subtotal_inr)); kv(dl, 'Delivery fee', n.delivery_inr != null && (Number(n.delivery_inr) ? inr(n.delivery_inr) : 'Free'));
-    kv(dl, 'Total', inr(o.amount)); kv(dl, 'Placed', when(o.created)); kv(dl, 'Order ID', o.id);
-    dl.querySelectorAll('dd').forEach(function (d) { d.style.whiteSpace = 'pre-line'; });
-    sec.appendChild(dl); body.appendChild(sec);
-
-    sec = el('section'); sec.appendChild(el('h3', null, 'Payment'));
-    if (p) {
-      dl = el('dl', 'kv'); kv(dl, 'Payment ID', p.id); kv(dl, 'Status', p.status + (p.refunded ? ' (refunded ' + inr(p.refunded) + ')' : ''));
-      kv(dl, 'Method', [p.method, p.vpa, p.bank, p.wallet, p.card].filter(Boolean).join(' · ')); kv(dl, 'Amount', inr(p.amount)); kv(dl, 'Paid at', when(p.created));
-      sec.appendChild(dl);
-      var prow = el('div', 'row'); prow.style.marginTop = '12px';
-      if (p.status === 'authorized') {
-        var cap = el('button', 'btn btn--primary', 'Capture ' + inr(p.amount)); cap.type = 'button';
-        cap.addEventListener('click', function () { cap.disabled = true; call('capture', { body: { paymentId: p.id, amount: p.amount } }).then(function () { toast('Payment captured'); load(o.id); }).catch(function (e) { cap.disabled = false; toast(e.message); }); });
-        prow.appendChild(cap);
-      }
-      if (p.status === 'captured' && p.refunded < p.amount) {
-        var rf = el('button', 'btn btn--danger', 'Refund ' + inr(p.amount - p.refunded)); rf.type = 'button';
-        rf.addEventListener('click', function () {
-          var typed = window.prompt('This sends ' + inr(p.amount - p.refunded) + ' back to ' + (n.customer || 'the customer') + ' and cannot be undone.\n\nType REFUND to confirm.');
-          if (typed !== 'REFUND') { if (typed !== null) toast('Not refunded: you need to type REFUND'); return; }
-          rf.disabled = true;
-          call('refund', { body: { paymentId: p.id, orderId: o.id, confirm: 'REFUND' } }).then(function (r) { toast('Refund started: ' + inr(r.amount)); load(o.id); }).catch(function (e) { rf.disabled = false; toast(e.message); });
-        });
-        prow.appendChild(rf);
-      }
-      var rzp = el('a', 'btn', 'Open in Razorpay'); rzp.href = 'https://dashboard.razorpay.com/app/payments/' + p.id; rzp.target = '_blank'; rzp.rel = 'noopener';
-      prow.appendChild(rzp); sec.appendChild(prow);
-    } else sec.appendChild(el('p', null, 'No payment attempt yet.'));
-    body.appendChild(sec);
-
-    $('shade').hidden = false; $('drawer').hidden = false; $('d-close').focus();
-  }
-  function closeOrder() { $('shade').hidden = true; $('drawer').hidden = true; current = null; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
-  function save(change) {
-    if (!current) return;
-    var id = current.id;
-    call('update', { body: Object.assign({ orderId: id }, change) }).then(function (r) {
-      current.notes = r.notes || current.notes; toast(change.status ? 'Marked ' + LABEL[change.status].toLowerCase() : 'Tracking saved');
-      render(); openOrder(id);
-    }).catch(function (e) { toast(e.message); });
-  }
-  $('d-close').addEventListener('click', closeOrder);
-  $('shade').addEventListener('click', closeOrder);
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('drawer').hidden) closeOrder(); });
-
-  /* CSV */
-  $('export').addEventListener('click', function () {
-    var rows = [['Date (IST)', 'Order ID', 'Payment ID', 'Customer', 'Phone', 'Email', 'Address', 'Delivery', 'Items', 'Amount', 'Status', 'Tracking', 'Note']];
-    visible().forEach(function (o) { var n = o.notes, p = payOf(o); rows.push([when(o.created), o.id, p ? p.id : '', n.customer, n.phone, n.email, n.address, n.delivery, n.items, o.paid || o.amount, LABEL[statusOf(o)], n.tracking, n.note]); });
-    var csv = rows.map(function (r) { return r.map(function (c) { c = c == null ? '' : String(c); return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(','); }).join('\n');
-    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' })); a.download = 'maika-orders-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click();
-  });
-  $('search').addEventListener('input', function (e) { state.q = e.target.value; renderList(); });
-
-  /* load, login, logout */
-  function load(reopen) {
-    $('updated').textContent = 'Loading orders…';
-    return call('orders').then(function (d) {
-      state.orders = d.orders.sort(function (a, b) { return b.created - a.created; }); state.products = d.products; state.delivery = d.delivery;
-      $('updated').textContent = 'Updated ' + new Date(d.fetched).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' }) + ' IST · ' + state.orders.length + ' orders in Razorpay';
-      render(); if (reopen) openOrder(reopen);
-    }).catch(function (e) { $('updated').textContent = e.message; });
-  }
-  function showLogin(msg) { $('app').hidden = true; $('login').hidden = false; $('login-msg').textContent = msg || ''; $('pw').focus(); }
-  function showApp(s) { $('login').hidden = true; $('app').hidden = false; var b = $('mode-badge'); b.textContent = s.live ? 'Live' : 'Test'; b.className = 'badge' + (s.live ? '' : ' badge--test'); load(); }
   $('login-form').addEventListener('submit', function (e) {
-    e.preventDefault(); $('login-msg').textContent = '';
-    var btn = e.target.querySelector('button'); btn.disabled = true;
-    call('login', { body: { password: $('pw').value } }).then(function () { $('pw').value = ''; return call('session'); }).then(showApp)
-      .catch(function (err) { $('login-msg').textContent = err.message; }).then(function () { btn.disabled = false; });
+    e.preventDefault();
+    if ($('lf-login').hidden) return;
+    var b = e.submitter || this.querySelector('[type=submit]'); b.disabled = true;
+    api('login', { email: $('lf-email').value.trim(), password: $('lf-pw').value }).then(function () { $('lf-pw').value = ''; boot(); })
+      .catch(function (err) { $('login-msg').textContent = err.message; }).then(function () { b.disabled = false; });
   });
-  $('logout').addEventListener('click', function () { call('logout', { body: {} }).then(function () { showLogin('Logged out.'); }); });
-  $('refresh').addEventListener('click', function () { load(); });
-  call('session').then(function (s) {
-    if (!s.setUp) return showLogin('Admin is not set up yet: add ADMIN_PASSWORD in Vercel (maika-sjco → Settings → Environment Variables) and redeploy.');
-    if (s.loggedIn) showApp(s); else showLogin();
-  }).catch(function () { showLogin('Could not reach the server.'); });
+  $('lf-forgot').addEventListener('click', function () { $('lf-login').hidden = true; $('lf-reset').hidden = false; $('rf-email').value = $('lf-email').value; $('login-msg').textContent = ''; $('rf-email').focus(); });
+  $('lf-back').addEventListener('click', function () { $('lf-login').hidden = false; $('lf-reset').hidden = true; $('rf-step2').hidden = true; $('login-msg').textContent = ''; });
+  $('rf-send').addEventListener('click', function () {
+    var m = $('login-msg');
+    api('forgot', { email: $('rf-email').value.trim() }).then(function (d) { m.className = 'msg ok'; m.textContent = d.message; $('rf-step2').hidden = false; $('rf-code').focus(); })
+      .catch(function (err) { m.className = 'msg'; m.textContent = err.message; });
+  });
+  $('rf-save').addEventListener('click', function () {
+    var m = $('login-msg');
+    api('reset', { email: $('rf-email').value.trim(), code: $('rf-code').value.trim(), password: $('rf-pw').value }).then(function () {
+      $('lf-email').value = $('rf-email').value; $('lf-back').click(); m.className = 'msg ok'; m.textContent = 'Password changed. Log in with your new password.';
+    }).catch(function (err) { m.className = 'msg'; m.textContent = err.message; });
+  });
+  $('logout').addEventListener('click', function () { api('logout', {}).then(function () { showLogin('Logged out.'); }); });
+  $('refresh').addEventListener('click', function () { load().then(function () { toast('Up to date'); }); });
+
+  function boot() {
+    return api('session').then(function (s) {
+      SETUP = s.setup || {};
+      if (!s.setUp) return showLogin('Admin is not set up yet: add ADMIN_PASSWORD (at least 10 characters) in Vercel, then redeploy.');
+      if (!s.loggedIn) return showLogin('');
+      ME = s.user;
+      $('who').innerHTML = '<b>' + h(ME.name) + '</b>' + (ME.role === 'owner' ? 'Owner' : 'Team');
+      $('mode-badge').hidden = !SETUP.payments; $('mode-badge').textContent = SETUP.live ? 'Live payments' : 'Test payments'; $('mode-badge').className = 'badge' + (SETUP.live ? '' : ' badge--test');
+      document.querySelectorAll('[data-owner]').forEach(function (a) { a.hidden = !owner(); });
+      $('login').hidden = true; $('app').hidden = false;
+      return load();
+    }).catch(function (e) { showLogin(e.message); });
+  }
+  function load() {
+    return api('data').then(function (d) { NEEDS_DB = false; D = d; route(); })
+      .catch(function (e) { if (e.data && e.data.needsDb) { NEEDS_DB = true; route(); } else fail(e); });
+  }
+
+  // ---------- routing ----------
+  var VIEWS = {};
+  function route() {
+    var parts = (location.hash || '#dashboard').slice(1).split('/'), v = parts[0] || 'dashboard';
+    if (!VIEWS[v]) v = 'dashboard';
+    document.querySelectorAll('#side a').forEach(function (a) { if (a.getAttribute('href') === '#' + v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    var n = D.orders.filter(function (o) { return live(o) && o.status === 'new'; }).length;
+    $('n-new').hidden = !n; $('n-new').textContent = n;
+    var main = $('view');
+    if (NEEDS_DB && v !== 'payments' && v !== 'team' && v !== 'dashboard') { main.innerHTML = head(v.charAt(0).toUpperCase() + v.slice(1)) + noDb(); return; }
+    VIEWS[v](main, parts.slice(1));
+    if (v === 'orders' && parts[1]) openOrder(decodeURIComponent(parts[1]));
+  }
+  window.addEventListener('hashchange', function () { closeDrawer(true); if (ME && !$('app').hidden) route(); });
+  function head(title, sub, actions) { return '<div class="head"><div><h2>' + h(title) + '</h2>' + (sub ? '<p>' + sub + '</p>' : '') + '</div>' + (actions ? '<div class="row">' + actions + '</div>' : '') + '</div>'; }
+  function noDb() {
+    return '<div class="warn"><h3>Set up the database to use this</h3><p>Orders, products, coupons and team logins are saved in Supabase (free). ' +
+      'In Vercel add <b>SUPABASE_URL</b> and <b>SUPABASE_SERVICE_KEY</b>, run <b>supabase/schema.sql</b> once in Supabase, then redeploy. ' +
+      'Until then, cash orders arrive only on WhatsApp, and online payments are in the <a href="#payments">Online payments</a> tab.</p></div>';
+  }
+
+  // ---------- dashboard ----------
+  VIEWS.dashboard = function (main) {
+    var today = D.today || ist(new Date().toISOString()), weekAgo = addDays(today, -6);
+    var L = D.orders.filter(counted);
+    var todays = L.filter(function (o) { return ist(o.createdAt) === today; });
+    var week = L.filter(function (o) { return ist(o.createdAt) >= weekAgo; });
+    var cashDue = L.filter(function (o) { return o.paymentStatus === 'cod' && !o.cashCollected; });
+    var toPack = L.filter(function (o) { return ['new', 'confirmed', 'made'].indexOf(o.status) >= 0; });
+    var upcoming = L.filter(function (o) { return o.deliveryDate >= today && o.deliveryDate <= addDays(today, 6) && o.status !== 'delivered'; });
+    var low = D.products.filter(function (p) { return p.active && p.stock != null && p.stock <= 5; });
+    var sum = function (a) { return a.reduce(function (t, o) { return t + (o.total || 0); }, 0); };
+    var html = head('Dashboard', day(today, true));
+    html += setupWarn();
+    if (NEEDS_DB) { main.innerHTML = html + noDb(); return; }
+    html += '<div class="kpis">' +
+      kpi('Orders today', todays.length, inr(sum(todays)), todays.length) +
+      kpi('Last 7 days', inr(sum(week)), plural(week.length, 'order')) +
+      kpi('New, to confirm', L.filter(function (o) { return o.status === 'new'; }).length, 'waiting for you', L.some(function (o) { return o.status === 'new'; })) +
+      kpi('To make & pack', toPack.length, toPack.reduce(function (t, o) { return t + jars(o); }, 0) + ' jars') +
+      kpi('Cash to collect', inr(sum(cashDue)), plural(cashDue.length, 'order')) +
+      kpi('Next 7 days', upcoming.length, 'deliveries') + '</div>';
+    html += '<div class="cards">';
+    var news = L.filter(function (o) { return o.status === 'new'; }).slice(0, 8);
+    html += '<div class="card"><h3>New orders</h3>' + (news.length ? '<ul class="mini">' + news.map(function (o) {
+      return '<li><a href="#orders/' + h(o.number) + '">' + h(o.customer.name) + '<span class="sub">' + h(o.number) + ' · ' + h(itemsText(o)) + '</span></a><span class="amt">' + inr(o.total) + '</span></li>';
+    }).join('') + '</ul>' : '<p class="muted">Nothing new. All confirmed.</p>') + '</div>';
+    var byDay = {};
+    upcoming.forEach(function (o) { (byDay[o.deliveryDate] = byDay[o.deliveryDate] || []).push(o); });
+    var days = Object.keys(byDay).sort();
+    html += '<div class="card"><h3>Coming deliveries</h3>' + (days.length ? '<ul class="mini">' + days.map(function (d) {
+      var j = byDay[d].reduce(function (t, o) { return t + jars(o); }, 0);
+      return '<li><a href="#batch/' + d + '">' + day(d) + '<span class="sub">' + plural(byDay[d].length, 'order') + '</span></a><span class="amt">' + j + (D.delivery.dailyJars ? ' / ' + D.delivery.dailyJars : '') + ' jars</span></li>';
+    }).join('') + '</ul>' : '<p class="muted">No deliveries in the next 7 days.</p>') + '</div>';
+    html += '<div class="card"><h3>Stock</h3><ul class="mini">' + D.products.filter(function (p) { return p.active; }).map(function (p) {
+      var s = p.soldOut ? '<span class="pill st-cancelled">Sold out</span>' : p.stock == null ? '<span class="muted small">Not counted</span>' : '<span class="amt"' + (p.stock <= 5 ? ' style="color:var(--red)"' : '') + '>' + p.stock + ' left</span>';
+      return '<li><span>' + h(p.name) + '</span>' + s + '</li>';
+    }).join('') + '</ul>' + (low.length ? '<p class="small" style="color:var(--red);margin:8px 0 0">Low stock: ' + h(low.map(function (p) { return p.name; }).join(', ')) + '</p>' : '') + '</div>';
+    html += '</div>';
+    main.innerHTML = html;
+  };
+  function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
+  function kpi(label, big, small, hot) { return '<div class="kpi' + (hot ? ' kpi--hot' : '') + '"><small>' + h(label) + '</small><strong>' + h(big) + '</strong><span>' + h(small) + '</span></div>'; }
+  function setupWarn() {
+    var miss = [];
+    if (!SETUP.db) miss.push('Database (Supabase): orders are not being saved yet');
+    if (!SETUP.email) miss.push('Emails (Resend): no new-order or customer emails yet');
+    else if (!SETUP.notify) miss.push('NOTIFY_EMAIL: who should get new-order emails');
+    if (SETUP.payments && !SETUP.webhook) miss.push('Razorpay webhook: catches payments if a customer closes the page early');
+    if (!miss.length || !owner()) return '';
+    return '<div class="warn"><h3>Finish setting up</h3><ul>' + miss.map(function (m) { return '<li>' + h(m) + '</li>'; }).join('') + '</ul><p class="small" style="margin:8px 0 0">Details in <a href="#team">Team &amp; setup</a>.</p></div>';
+  }
+
+  // ---------- orders ----------
+  var OF = { tab: 'active', q: '', from: '', to: '' };
+  function orderList() {
+    var q = OF.q.toLowerCase();
+    return D.orders.filter(function (o) {
+      if (OF.tab === 'unpaid') { if (o.paymentStatus !== 'pending') return false; }
+      else if (!live(o)) return false;
+      if (OF.tab === 'active' && (o.status === 'delivered' || o.status === 'cancelled')) return false;
+      if (STATUSES.indexOf(OF.tab) >= 0 && o.status !== OF.tab) return false;
+      if (OF.tab === 'cash' && !(o.paymentStatus === 'cod' && !o.cashCollected && o.status !== 'cancelled')) return false;
+      if (OF.from && o.deliveryDate < OF.from) return false;
+      if (OF.to && o.deliveryDate > OF.to) return false;
+      if (q && [o.number, o.customer.name, o.customer.phone, o.customer.city, o.customer.email, o.coupon].join(' ').toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+  }
+  VIEWS.orders = function (main) {
+    var L = D.orders.filter(live), cnt = function (f) { return L.filter(f).length; };
+    var tabs = [['active', 'Open', cnt(function (o) { return o.status !== 'delivered' && o.status !== 'cancelled'; })]]
+      .concat(STATUSES.map(function (s) { return [s, LABEL[s], cnt(function (o) { return o.status === s; })]; }))
+      .concat([['cash', 'Cash due', cnt(function (o) { return o.paymentStatus === 'cod' && !o.cashCollected && o.status !== 'cancelled'; })], ['all', 'All', L.length], ['unpaid', 'Unfinished online', D.orders.filter(function (o) { return o.paymentStatus === 'pending'; }).length]]);
+    main.innerHTML = head('Orders', 'Every order from the website, plus the ones you add.', '<button class="btn" data-act="export-orders">Export CSV</button><button class="btn" data-act="print-slips">Print slips</button><button class="btn btn--primary" data-act="add-order">+ Add order</button>') +
+      '<div class="bar"><div class="tabs" role="group" aria-label="Filter by status">' + tabs.map(function (t) { return '<button class="tab" data-tab="' + t[0] + '" aria-pressed="' + (OF.tab === t[0]) + '">' + t[1] + ' <b>' + t[2] + '</b></button>'; }).join('') + '</div></div>' +
+      '<div class="bar"><div class="filters"><input type="search" id="of-q" placeholder="Search name, phone, order no." value="' + h(OF.q) + '" aria-label="Search orders">' +
+      '<input type="date" id="of-from" value="' + h(OF.from) + '" aria-label="Delivery from"><input type="date" id="of-to" value="' + h(OF.to) + '" aria-label="Delivery to">' +
+      '<button class="btn btn--sm btn--ghost" data-act="clear-filters">Clear</button></div></div><div id="of-list"></div>';
+    drawOrders();
+    $('of-q').addEventListener('input', function () { OF.q = this.value; drawOrders(); });
+    $('of-from').addEventListener('change', function () { OF.from = this.value; drawOrders(); });
+    $('of-to').addEventListener('change', function () { OF.to = this.value; drawOrders(); });
+  };
+  function drawOrders() {
+    var list = orderList(), box = $('of-list'); if (!box) return;
+    if (!list.length) { box.innerHTML = '<div class="empty">No orders here.</div>'; return; }
+    box.innerHTML = '<table class="tbl resp"><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Delivery</th><th class="r">Total</th><th>Status</th></tr></thead><tbody>' +
+      list.map(function (o) {
+        return '<tr class="click" data-order="' + h(o.number) + '" tabindex="0"><td><b>' + h(o.number) + '</b><span class="sub">' + h(when(o.createdAt)) + (o.source && o.source !== 'website' ? ' · ' + h(o.source) : '') + '</span></td>' +
+          '<td>' + h(o.customer.name) + '<span class="sub">' + h(o.customer.phone) + (o.customer.city ? ' · ' + h(o.customer.city) : '') + '</span></td>' +
+          '<td class="wide">' + h(itemsText(o)) + '</td><td>' + h(day(o.deliveryDate)) + '<span class="sub">' + h(o.deliveryTime || '') + '</span></td>' +
+          '<td class="r"><span class="amt">' + inr(o.total) + '</span><span class="sub">' + payPill(o) + '</span></td><td>' + pill(o.status) + '</td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+
+  // order drawer
+  var drawerBack = null;
+  function openDrawer(html) {
+    var d = $('drawer'); if (d.hidden) drawerBack = document.activeElement;
+    d.innerHTML = html; d.hidden = false; $('shade').hidden = false; document.body.style.overflow = 'hidden';
+    var t = d.querySelector('[data-close]'); if (t) t.focus();
+  }
+  function closeDrawer(quiet) {
+    var d = $('drawer'); if (d.hidden) return;
+    d.hidden = true; $('shade').hidden = true; document.body.style.overflow = ''; d.dataset.order = '';
+    if (quiet === true) return;
+    if (location.hash.indexOf('#orders/') === 0) history.replaceState(null, '', '#orders');
+    if (drawerBack && drawerBack.focus) drawerBack.focus();
+  }
+  $('shade').addEventListener('click', function () { closeDrawer(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDrawer(); });
+  function openOrder(num) {
+    var o = byNumber(num); if (!o) { toast('Order ' + num + ' not found', true); return; }
+    if (location.hash !== '#orders/' + num) history.replaceState(null, '', '#orders/' + num);
+    var c = o.customer, online = o.paymentStatus === 'paid' || o.paymentStatus === 'refunded' || o.razorpayPaymentId;
+    var waText = 'Hi ' + c.name + ', this is Maika about your order ' + o.number + ' (' + itemsText(o) + ', ' + inr(o.total) + ').';
+    var html = '<header><h2 id="dr-title">' + h(o.number) + ' ' + pill(o.status) + '</h2><button class="btn btn--sm" data-close>Close</button></header>';
+    html += '<section><h4>Status</h4><div class="stbtns">' + STATUSES.map(function (s) { return '<button class="btn btn--sm" data-act="set-status" data-s="' + s + '" aria-pressed="' + (o.status === s) + '">' + LABEL[s] + '</button>'; }).join('') + '</div>' +
+      (c.email ? '<label class="chk mt small"><input type="checkbox" id="d-notify" checked> Email ' + h(c.email) + ' about status changes</label>' : '<p class="small muted mt" style="margin-bottom:0">No email for this customer: send updates on WhatsApp.</p>') + '</section>';
+    html += '<section><h4>Customer</h4><dl class="kv"><dt>Name</dt><dd>' + h(c.name) + '</dd><dt>Phone</dt><dd>+91 ' + h(c.phone) + '</dd>' + (c.email ? '<dt>Email</dt><dd>' + h(c.email) + '</dd>' : '') +
+      '<dt>Address</dt><dd>' + h(c.address || '') + '</dd>' + (c.note ? '<dt>Their note</dt><dd>' + h(c.note) + '</dd>' : '') + '</dl>' +
+      '<div class="row mt"><a class="btn btn--sm" href="' + waLink(c.phone, waText) + '" target="_blank" rel="noopener">WhatsApp</a><a class="btn btn--sm" href="tel:+91' + h(c.phone) + '">Call</a><a class="btn btn--sm" href="#customers/' + h(c.phone) + '">All their orders</a></div></section>';
+    html += '<section><h4>Items</h4><table class="items">' + o.lines.map(function (l) { return '<tr><td>' + l.qty + ' × ' + h(l.name) + ' <span class="muted">(' + h(l.pack) + ')</span></td><td class="r">' + inr(l.total) + '</td></tr>'; }).join('') +
+      '<tr><td>Subtotal</td><td class="r">' + inr(o.subtotal) + '</td></tr>' + (o.discount ? '<tr><td>Discount ' + h(o.coupon) + '</td><td class="r">−' + inr(o.discount) + '</td></tr>' : (o.coupon ? '<tr><td>Code ' + h(o.coupon) + '</td><td class="r">' + h(o.couponLabel) + '</td></tr>' : '')) +
+      '<tr><td>Delivery</td><td class="r">' + (o.delivery ? inr(o.delivery) : 'Free') + '</td></tr><tr class="t"><td>Total</td><td class="r">' + inr(o.total) + '</td></tr></table></section>';
+    html += '<section><h4>Payment</h4>' + payPill(o) + ' <span class="small muted">' + h(o.payment === 'cod' ? 'Cash on delivery' : o.payment === 'upi' ? 'UPI' : 'Card') + '</span>' +
+      (o.paymentStatus === 'cod' ? '<label class="chk mt" style="display:flex"><input type="checkbox" id="d-cash"' + (o.cashCollected ? ' checked' : '') + '> Cash collected (' + inr(o.total) + ')</label>' : '') +
+      (online && o.razorpayPaymentId ? '<dl class="kv mt"><dt>Payment ID</dt><dd>' + h(o.razorpayPaymentId) + '</dd><dt>Razorpay order</dt><dd>' + h(o.razorpayOrderId || '') + '</dd>' + (o.refundId ? '<dt>Refund</dt><dd>' + h(o.refundId) + '</dd>' : '') + '</dl>' : '') +
+      (owner() && o.paymentStatus === 'paid' && o.razorpayPaymentId ? '<div class="mt"><button class="btn btn--sm btn--danger" data-act="refund">Refund ' + inr(o.total) + ' and cancel</button></div>' : '') + '</section>';
+    html += '<section><h4>Delivery</h4><div class="grid2"><label class="f"><span>Date</span><input type="date" id="d-date" value="' + h(o.deliveryDate) + '"></label><label class="f"><span>Time</span><input type="text" id="d-time" value="' + h(o.deliveryTime || '') + '"></label>' +
+      '<label class="f"><span>Courier</span><input type="text" id="d-courier" value="' + h(o.courier || '') + '" placeholder="e.g. Delhivery, own rider"></label><label class="f"><span>Tracking no.</span><input type="text" id="d-track" value="' + h(o.tracking || '') + '"></label></div>' +
+      '<label class="f mt"><span>Team note (only the team sees this)</span><textarea id="d-note">' + h(o.staffNote || '') + '</textarea></label>' +
+      '<div class="row mt"><button class="btn btn--primary btn--sm" data-act="save-order">Save</button><button class="btn btn--sm" data-act="slip">Print packing slip</button></div></section>';
+    html += '<section><h4>History</h4><ul class="hist">' + (o.history || []).slice().reverse().map(function (x) { return '<li><b>' + h(when(x.at)) + '</b> · ' + h(x.note || LABEL[x.status] || '') + ' <span class="muted">(' + h(x.by || '') + ')</span></li>'; }).join('') + '</ul></section>';
+    openDrawer(html);
+    $('drawer').dataset.order = o.number;
+    var cash = $('d-cash'); if (cash) cash.addEventListener('change', function () { updateOrder(o.number, { cashCollected: cash.checked }, cash.checked ? 'Cash marked collected' : 'Cash marked not collected'); });
+  }
+  function updateOrder(num, patch, msg) {
+    return api('order-update', Object.assign({ number: num }, patch)).then(function (d) {
+      for (var i = 0; i < D.orders.length; i++) if (D.orders[i].number === num) D.orders[i] = d.order;
+      toast((msg || 'Saved') + (d.emailed ? ' · customer emailed' : ''));
+      var v = (location.hash || '').split('/')[0];
+      if (v === '#orders') { var q = $('of-q'), hadFocus = q && document.activeElement === q; VIEWS.orders($('view')); if (hadFocus) $('of-q').focus(); }
+      var n = D.orders.filter(function (o) { return live(o) && o.status === 'new'; }).length; $('n-new').hidden = !n; $('n-new').textContent = n;
+      if (!$('drawer').hidden && $('drawer').dataset.order === num) openOrder(num);
+      return d;
+    }).catch(fail);
+  }
+
+  // add order (phone / WhatsApp orders)
+  function addOrderForm() {
+    var t = addDays(D.today, 1), first = D.delivery.firstDate && D.delivery.firstDate > t ? D.delivery.firstDate : t;
+    var html = '<header><h2 id="dr-title">Add an order</h2><button class="btn btn--sm" data-close>Close</button></header><form id="add-form">' +
+      '<section><h4>Items</h4><div class="qtygrid">' + D.products.filter(function (p) { return p.active; }).map(function (p) {
+        return '<label for="aq-' + p.id + '">' + h(p.name) + ' <span class="muted small">' + inr(p.price) + (p.stock != null ? ' · ' + p.stock + ' left' : '') + '</span></label><input type="number" min="0" max="20" id="aq-' + p.id + '" data-pid="' + p.id + '" value="0">';
+      }).join('') + '</div><label class="f mt"><span>Coupon code (optional)</span><input type="text" id="a-coupon" autocapitalize="characters"></label></section>' +
+      '<section><h4>Customer</h4><div class="grid2"><label class="f"><span>Name *</span><input type="text" id="a-name" required></label><label class="f"><span>Phone (10 digits) *</span><input type="tel" id="a-phone" maxlength="10" inputmode="numeric" required></label>' +
+      '<label class="f"><span>Email</span><input type="email" id="a-email"></label><label class="f"><span>City</span><input type="text" id="a-city"></label>' +
+      '<label class="f"><span>House no.</span><input type="text" id="a-house"></label><label class="f"><span>PIN code</span><input type="text" id="a-pin" maxlength="6" inputmode="numeric"></label></div>' +
+      '<label class="f mt"><span>Street / area</span><input type="text" id="a-street"></label><label class="f mt"><span>Note</span><input type="text" id="a-note"></label></section>' +
+      '<section><h4>Delivery and payment</h4><div class="grid2"><label class="f"><span>Delivery date *</span><input type="date" id="a-date" value="' + first + '" required></label><label class="f"><span>Time</span><select id="a-time"><option>As soon as possible</option><option>Morning (9am to 12pm)</option><option>Afternoon (12pm to 4pm)</option><option>Evening (4pm to 8pm)</option></select></label>' +
+      '<label class="f"><span>Came from</span><select id="a-source"><option value="whatsapp">WhatsApp</option><option value="phone">Phone call</option><option value="instagram">Instagram</option><option value="in person">In person</option></select></label>' +
+      '<label class="f"><span>Payment</span><select id="a-paid"><option value="cod">Cash on delivery</option><option value="paid">Already paid (UPI / bank)</option></select></label></div>' +
+      '<div class="row mt"><button class="btn btn--primary" type="submit">Save order</button></div><p class="msg" id="a-msg"></p></section></form>';
+    openDrawer(html);
+    $('add-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var items = [].map.call(this.querySelectorAll('[data-pid]'), function (i) { return { id: i.dataset.pid, qty: Number(i.value) }; }).filter(function (i) { return i.qty > 0; });
+      var v = function (id) { return $(id).value.trim(); };
+      api('order-add', {
+        items: items, coupon: v('a-coupon'), deliveryDate: v('a-date'), deliveryTime: v('a-time'), source: v('a-source'), paid: v('a-paid') === 'paid',
+        customer: { name: v('a-name'), phone: v('a-phone').replace(/\D/g, '').slice(-10), email: v('a-email'), city: v('a-city'), house: v('a-house'), pin: v('a-pin'), street: v('a-street'), note: v('a-note') }
+      }).then(function (d) { D.orders.unshift(d.order); toast('Order ' + d.order.number + ' saved'); location.hash = '#orders/' + d.order.number; route(); })
+        .catch(function (err) { $('a-msg').textContent = err.message; });
+    });
+  }
+
+  // packing slips
+  function slipHtml(o) {
+    var c = o.customer;
+    return '<div class="slip"><h1>Maika · ' + h(o.number) + '</h1><p>Deliver on <b>' + h(day(o.deliveryDate, true)) + '</b>, ' + h(o.deliveryTime || '') + '</p>' +
+      '<table><tr><th>To</th><td><b>' + h(c.name) + '</b><br>+91 ' + h(c.phone) + '<br>' + h(c.address || '') + (c.note ? '<br>Note: ' + h(c.note) : '') + '</td></tr></table>' +
+      '<table><tr><th>Item</th><th>Pack</th><th>Qty</th><th>✓</th></tr>' + o.lines.map(function (l) { return '<tr><td>' + h(l.name) + '</td><td>' + h(l.pack) + '</td><td><b>' + l.qty + '</b></td><td></td></tr>'; }).join('') + '</table>' +
+      '<p><b>' + (o.paymentStatus === 'paid' ? 'PAID ONLINE: ' + inr(o.total) + ' (collect nothing)' : 'COLLECT CASH: ' + inr(o.total)) + '</b></p>' +
+      '<p>Thank you for ordering from Maika. Questions? WhatsApp +91 92206 60377</p></div>';
+  }
+  function printNow(html) { $('print').innerHTML = html; window.print(); }
+
+  // ---------- batch list ----------
+  VIEWS.batch = function (main, parts) {
+    var today = D.today, sel = parts[0] || '';
+    var L = D.orders.filter(function (o) { return counted(o) && o.deliveryDate >= (sel || today); });
+    var byDay = {}; L.forEach(function (o) { (byDay[o.deliveryDate] = byDay[o.deliveryDate] || []).push(o); });
+    var days = Object.keys(byDay).sort().slice(0, sel ? 1 : 14);
+    if (sel) days = byDay[sel] ? [sel] : [];
+    var html = head("Maa's batch list", 'How many jars to make for each delivery day. Cancelled orders are left out.',
+      '<input type="date" id="b-day" value="' + h(sel) + '" aria-label="Pick a day" style="width:160px">' + (sel ? '<a class="btn" href="#batch">All days</a>' : ''));
+    if (!days.length) { main.innerHTML = html + '<div class="empty">No orders to make' + (sel ? ' for ' + h(day(sel, true)) : ' yet') + '.</div>'; bindBatchDay(); return; }
+    html += '<div class="cards">' + days.map(function (d) {
+      var t = batchTotals(byDay[d]), left = byDay[d].filter(function (o) { return ['new', 'confirmed'].indexOf(o.status) >= 0; }).length;
+      return '<div class="card batch"><h3><span>' + h(day(d, true)) + '</span><span class="muted small">' + plural(byDay[d].length, 'order') + '</span></h3><table>' +
+        t.rows.map(function (r) { return '<tr><td>' + h(r[0]) + '</td><td class="r">' + r[1] + '</td></tr>'; }).join('') +
+        '<tr class="tot"><td>Total jars' + (D.delivery.dailyJars ? ' (limit ' + D.delivery.dailyJars + ')' : '') + '</td><td class="r">' + t.total + '</td></tr></table>' +
+        '<div class="row"><button class="btn btn--sm" data-act="batch-print" data-d="' + d + '">Print</button><button class="btn btn--sm" data-act="batch-wa" data-d="' + d + '">Share on WhatsApp</button>' +
+        (left ? '<button class="btn btn--sm" data-act="batch-made" data-d="' + d + '">Mark ' + left + ' as made</button>' : '') + '<button class="btn btn--sm" data-act="batch-slips" data-d="' + d + '">Packing slips</button></div></div>';
+    }).join('') + '</div>';
+    main.innerHTML = html; bindBatchDay();
+  };
+  function bindBatchDay() { var b = $('b-day'); if (b) b.addEventListener('change', function () { location.hash = this.value ? '#batch/' + this.value : '#batch'; }); }
+  function batchOrders(d) { return D.orders.filter(function (o) { return counted(o) && o.deliveryDate === d; }); }
+  function batchTotals(list) {
+    var m = {}; list.forEach(function (o) { o.lines.forEach(function (l) { m[l.name + ' (' + l.pack + ')'] = (m[l.name + ' (' + l.pack + ')'] || 0) + l.qty; }); });
+    var rows = Object.keys(m).sort().map(function (k) { return [k, m[k]]; });
+    return { rows: rows, total: rows.reduce(function (t, r) { return t + r[1]; }, 0) };
+  }
+
+  // ---------- customers ----------
+  function customers() {
+    var m = {};
+    D.orders.filter(live).forEach(function (o) {
+      var k = o.customer.phone, c = m[k] || (m[k] = { phone: k, name: '', email: '', city: '', orders: [], spent: 0, last: '' });
+      c.orders.push(o);
+      if (o.status !== 'cancelled' && o.paymentStatus !== 'refunded') c.spent += o.total;
+      if (!c.last || o.createdAt > c.last) { c.last = o.createdAt; c.name = o.customer.name; c.city = o.customer.city || c.city; c.email = o.customer.email || c.email; }
+    });
+    return Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { return a.last < b.last ? 1 : -1; });
+  }
+  var CQ = '';
+  VIEWS.customers = function (main, parts) {
+    var all = customers();
+    if (parts[0]) {
+      var c = all.filter(function (x) { return x.phone === parts[0]; })[0];
+      if (!c) { main.innerHTML = head('Customer') + '<div class="empty">Not found.</div>'; return; }
+      main.innerHTML = head(c.name, '+91 ' + h(c.phone) + (c.city ? ' · ' + h(c.city) : '') + (c.email ? ' · ' + h(c.email) : ''), '<a class="btn" href="' + waLink(c.phone, 'Hi ' + c.name + ', this is Maika.') + '" target="_blank" rel="noopener">WhatsApp</a><a class="btn" href="#customers">All customers</a>') +
+        '<div class="kpis">' + kpi('Orders', c.orders.length, '') + kpi('Spent', inr(c.spent), '') + kpi('Last order', when(c.last), '') + '</div>' +
+        '<table class="tbl resp"><thead><tr><th>Order</th><th>Items</th><th>Delivery</th><th class="r">Total</th><th>Status</th></tr></thead><tbody>' + c.orders.map(function (o) {
+          return '<tr class="click" data-order="' + h(o.number) + '" tabindex="0"><td><b>' + h(o.number) + '</b><span class="sub">' + h(when(o.createdAt)) + '</span></td><td class="wide">' + h(itemsText(o)) + '</td><td>' + h(day(o.deliveryDate)) + '</td><td class="r amt">' + inr(o.total) + '</td><td>' + pill(o.status) + '</td></tr>';
+        }).join('') + '</tbody></table>';
+      return;
+    }
+    main.innerHTML = head('Customers', all.length + ' people have ordered.', '<button class="btn" data-act="export-customers">Export CSV</button>') +
+      '<div class="bar"><div class="filters"><input type="search" id="c-q" placeholder="Search name, phone, city" value="' + h(CQ) + '" aria-label="Search customers"></div></div><div id="c-list"></div>';
+    var draw = function () {
+      var q = CQ.toLowerCase(), list = all.filter(function (c) { return !q || [c.name, c.phone, c.city, c.email].join(' ').toLowerCase().indexOf(q) >= 0; });
+      $('c-list').innerHTML = !list.length ? '<div class="empty">No customers yet.</div>' : '<table class="tbl resp"><thead><tr><th>Name</th><th>City</th><th class="r">Orders</th><th class="r">Spent</th><th>Last order</th><th></th></tr></thead><tbody>' + list.map(function (c) {
+        return '<tr class="click" data-cust="' + h(c.phone) + '" tabindex="0"><td><b>' + h(c.name) + '</b><span class="sub">+91 ' + h(c.phone) + '</span></td><td>' + h(c.city) + '</td><td class="r">' + c.orders.length + '</td><td class="r amt">' + inr(c.spent) + '</td><td>' + h(when(c.last)) + '</td>' +
+          '<td class="r"><a class="btn btn--sm" href="' + waLink(c.phone) + '" target="_blank" rel="noopener" data-stop>WhatsApp</a></td></tr>';
+      }).join('') + '</tbody></table>';
+    };
+    draw(); $('c-q').addEventListener('input', function () { CQ = this.value; draw(); });
+  };
+
+  // ---------- products ----------
+  VIEWS.products = function (main) {
+    if (!owner()) { main.innerHTML = head('Products') + '<div class="empty">Only an owner can change products.</div>'; return; }
+    main.innerHTML = head('Products', 'Prices, stock and availability. Changes show on the website within a minute.') +
+      '<div class="cards">' + D.products.map(function (p) {
+        return '<form class="card prod" data-form="product" data-id="' + h(p.id) + '"><img src="/images/jar-' + h(p.id) + '.webp" alt=""><div><h3>' + h(p.name) + '</h3>' +
+          '<div class="grid3"><label class="f"><span>Price (₹)</span><input type="number" name="price" min="1" value="' + h(p.price) + '" required></label>' +
+          '<label class="f"><span>Pack</span><input type="text" name="pack" value="' + h(p.pack) + '"></label>' +
+          '<label class="f"><span>Stock (jars)</span><input type="number" name="stock" min="0" value="' + (p.stock == null ? '' : h(p.stock)) + '" placeholder="Not counted"></label></div>' +
+          '<div class="row mt"><label class="chk small"><input type="checkbox" name="active"' + (p.active ? ' checked' : '') + '> On sale</label><label class="chk small"><input type="checkbox" name="soldOut"' + (p.soldOut ? ' checked' : '') + '> Sold out</label></div>' +
+          '<div class="row mt"><button class="btn btn--primary btn--sm" type="submit">Save</button><span class="small muted">' + (p.available ? 'Customers can order' : 'Customers cannot order') + '</span></div></div></form>';
+      }).join('') + '</div><p class="small muted mt2">Leave stock empty if you don\'t want to count jars. When stock reaches 0 the product shows as sold out. Stock goes down when an order is placed or paid, and back up when it is cancelled. Photos and product text are part of the website: ask to change those.</p>';
+  };
+
+  // ---------- delivery dates ----------
+  var DRAFT_CLOSED = null;
+  VIEWS.dates = function (main) {
+    if (!owner()) { main.innerHTML = head('Delivery dates') + '<div class="empty">Only an owner can change this.</div>'; return; }
+    var del = D.delivery; DRAFT_CLOSED = (del.closed || []).slice();
+    main.innerHTML = head('Delivery dates', 'Which days customers can pick at checkout, and how much Maa can make each day.') +
+      '<form class="card" data-form="delivery"><div class="grid3">' +
+      '<label class="f"><span>Orders open from</span><input type="date" name="firstDate" value="' + h(del.firstDate || '') + '"></label>' +
+      '<label class="f"><span>Earliest delivery (days after ordering)</span><input type="number" name="leadDays" min="0" max="30" value="' + h(del.leadDays) + '"></label>' +
+      '<label class="f"><span>Date choices shown at checkout</span><input type="number" name="chipDays" min="3" max="10" value="' + h(del.chipDays) + '"></label>' +
+      '<label class="f"><span>Max jars per day (0 = no limit)</span><input type="number" name="dailyJars" min="0" value="' + h(del.dailyJars) + '"></label>' +
+      '<label class="f"><span>Delivery fee (₹)</span><input type="number" name="fee" min="0" value="' + h(del.fee) + '"></label>' +
+      '<label class="f"><span>Free delivery from (₹)</span><input type="number" name="freeFrom" min="0" value="' + h(del.freeFrom) + '"></label></div>' +
+      '<h3 class="mt2">Closed days</h3><p class="small muted" style="margin-top:-4px">Tap a day in the calendar to close or open it.</p><div id="cal"></div><div class="chips mt" id="closed-chips"></div>' +
+      '<div class="row mt2"><button class="btn btn--primary" type="submit">Save delivery settings</button></div></form>';
+    drawCal();
+  };
+  function drawCal() {
+    var today = D.today, start = addDays(today, -new Date(today + 'T00:00:00Z').getUTCDay()), jarsBy = {};
+    D.orders.filter(counted).forEach(function (o) { jarsBy[o.deliveryDate] = (jarsBy[o.deliveryDate] || 0) + jars(o); });
+    var first = D.delivery.firstDate && D.delivery.firstDate > today ? D.delivery.firstDate : today;
+    if (first > addDays(start, 20)) start = addDays(first, -new Date(first + 'T00:00:00Z').getUTCDay());
+    var cells = DAYS.map(function (d) { return '<div class="small muted" style="text-align:center;font-weight:700">' + d + '</div>'; }).join('');
+    for (var i = 0; i < 35; i++) {
+      var d = addDays(start, i), j = jarsBy[d] || 0, closed = DRAFT_CLOSED.indexOf(d) >= 0, full = D.delivery.dailyJars && j >= D.delivery.dailyJars;
+      cells += '<button type="button" data-day="' + d + '" class="' + (closed ? 'closed' : full ? 'full' : '') + (d < today ? ' off' : '') + '"' + (d < today ? ' disabled' : '') + ' aria-pressed="' + closed + '" aria-label="' + day(d, true) + (closed ? ', closed' : '') + ', ' + j + ' jars"><b>' + new Date(d + 'T00:00:00Z').getUTCDate() + ' ' + MONS[new Date(d + 'T00:00:00Z').getUTCMonth()] + '</b>' + (closed ? 'Closed' : j ? j + ' jars' : '') + '</button>';
+    }
+    $('cal').innerHTML = '<div class="cal">' + cells + '</div>';
+    var future = DRAFT_CLOSED.filter(function (d) { return d >= today; }).sort();
+    $('closed-chips').innerHTML = future.length ? future.map(function (d) { return '<span>' + day(d) + '<button type="button" data-unclose="' + d + '" aria-label="Open ' + day(d) + ' again">×</button></span>'; }).join('') : '<span class="muted small" style="background:none;padding:0">No closed days.</span>';
+  }
+
+  // ---------- coupons ----------
+  function couponUsed(code) { return D.orders.filter(function (o) { return counted(o) && o.coupon === code; }); }
+  function couponLabel(c) { return c.kind === 'percent' ? c.value + '% off' + (c.maxDiscount ? ' (max ' + inr(c.maxDiscount) + ')' : '') : c.kind === 'amount' ? inr(c.value) + ' off' : 'Free delivery'; }
+  VIEWS.coupons = function (main) {
+    if (!owner()) { main.innerHTML = head('Coupons') + '<div class="empty">Only an owner can manage codes.</div>'; return; }
+    var list = D.coupons.slice().sort(function (a, b) { return (b.createdAt || '') > (a.createdAt || '') ? 1 : -1; });
+    main.innerHTML = head('Coupons', 'Discount codes customers type at checkout.', '<button class="btn btn--primary" data-act="coupon-new">+ New code</button>') +
+      (!list.length ? '<div class="empty">No codes yet.</div>' : '<table class="tbl resp"><thead><tr><th>Code</th><th>Discount</th><th>Rules</th><th class="r">Used</th><th>Status</th><th></th></tr></thead><tbody>' + list.map(function (c) {
+        var used = couponUsed(c.code), expired = c.expiresAt && c.expiresAt < D.today;
+        var rules = [c.minOrder ? 'Min ' + inr(c.minOrder) : '', c.usageLimit ? c.usageLimit + ' uses' : '', c.perCustomerLimit ? c.perCustomerLimit + ' per customer' : '', c.expiresAt ? 'Until ' + day(c.expiresAt, true) : ''].filter(Boolean).join(' · ') || 'No limits';
+        return '<tr><td><b>' + h(c.code) + '</b>' + (c.note ? '<span class="sub">' + h(c.note) + '</span>' : '') + '</td><td>' + h(couponLabel(c)) + '</td><td class="wide small">' + h(rules) + '</td>' +
+          '<td class="r">' + used.length + (used.length ? '<span class="sub">' + inr(used.reduce(function (t, o) { return t + (o.discount || 0); }, 0)) + ' off</span>' : '') + '</td>' +
+          '<td>' + (expired ? '<span class="pill st-cancelled">Expired</span>' : c.active ? '<span class="pill pay-paid">On</span>' : '<span class="pill">Off</span>') + '</td>' +
+          '<td class="r"><div class="row" style="justify-content:flex-end"><button class="btn btn--sm" data-act="coupon-edit" data-code="' + h(c.code) + '">Edit</button><button class="btn btn--sm" data-act="coupon-toggle" data-code="' + h(c.code) + '">' + (c.active ? 'Turn off' : 'Turn on') + '</button>' +
+          (used.length ? '' : '<button class="btn btn--sm btn--danger" data-act="coupon-del" data-code="' + h(c.code) + '">Delete</button>') + '</div></td></tr>';
+      }).join('') + '</tbody></table>');
+  };
+  function couponForm(c) {
+    var isNew = !c; c = c || { kind: 'percent', active: true };
+    openDrawer('<header><h2 id="dr-title">' + (isNew ? 'New code' : 'Edit ' + h(c.code)) + '</h2><button class="btn btn--sm" data-close>Close</button></header><form id="cp-form"><section><div class="grid2">' +
+      '<label class="f"><span>Code</span><input type="text" name="code" value="' + h(c.code || '') + '"' + (isNew ? '' : ' readonly') + ' required autocapitalize="characters" placeholder="WINTER10"></label>' +
+      '<label class="f"><span>Kind</span><select name="kind"><option value="percent"' + (c.kind === 'percent' ? ' selected' : '') + '>Percent off</option><option value="amount"' + (c.kind === 'amount' ? ' selected' : '') + '>Rupees off</option><option value="free_delivery"' + (c.kind === 'free_delivery' ? ' selected' : '') + '>Free delivery</option></select></label>' +
+      '<label class="f"><span>Discount (% or ₹)</span><input type="number" name="value" min="0" value="' + h(c.value || '') + '"></label>' +
+      '<label class="f"><span>Max discount ₹ (for %)</span><input type="number" name="maxDiscount" min="0" value="' + h(c.maxDiscount || '') + '" placeholder="No cap"></label>' +
+      '<label class="f"><span>Minimum order ₹</span><input type="number" name="minOrder" min="0" value="' + h(c.minOrder || '') + '" placeholder="None"></label>' +
+      '<label class="f"><span>Expires on (last day)</span><input type="date" name="expiresAt" value="' + h(c.expiresAt || '') + '"></label>' +
+      '<label class="f"><span>Total uses</span><input type="number" name="usageLimit" min="0" value="' + h(c.usageLimit || '') + '" placeholder="Unlimited"></label>' +
+      '<label class="f"><span>Uses per customer (by phone)</span><input type="number" name="perCustomerLimit" min="0" value="' + h(c.perCustomerLimit || '') + '" placeholder="Unlimited"></label></div>' +
+      '<label class="f mt"><span>Note (only the team sees this)</span><input type="text" name="note" value="' + h(c.note || '') + '" placeholder="e.g. for Instagram followers"></label>' +
+      '<label class="chk mt"><input type="checkbox" name="active"' + (c.active ? ' checked' : '') + '> Code is on</label>' +
+      '<div class="row mt2"><button class="btn btn--primary" type="submit">Save code</button></div><p class="msg" id="cp-msg"></p></section></form>');
+    $('cp-form').addEventListener('submit', function (e) {
+      e.preventDefault(); var f = this;
+      var body = { isNew: isNew, active: f.active.checked };
+      ['code', 'kind', 'value', 'maxDiscount', 'minOrder', 'expiresAt', 'usageLimit', 'perCustomerLimit', 'note'].forEach(function (k) { body[k] = f[k].value.trim(); });
+      api('coupon-save', body).then(function () { closeDrawer(); toast('Code saved'); load(); }).catch(function (err) { $('cp-msg').textContent = err.message; });
+    });
+  }
+
+  // ---------- reports ----------
+  var RP = { period: '30' };
+  VIEWS.reports = function (main) {
+    var today = D.today, from = RP.period === 'all' ? '' : RP.period === 'month' ? today.slice(0, 8) + '01' : RP.period === 'custom' ? RP.from || '' : addDays(today, -(Number(RP.period) - 1));
+    var to = RP.period === 'custom' ? RP.to || '' : '';
+    var L = D.orders.filter(function (o) { var d = ist(o.createdAt); return counted(o) && o.paymentStatus !== 'refunded' && (!from || d >= from) && (!to || d <= to); });
+    var rev = L.reduce(function (t, o) { return t + o.total; }, 0), jarsN = L.reduce(function (t, o) { return t + jars(o); }, 0);
+    var group = function (keyFn, valFn) { var m = {}; L.forEach(function (o) { [].concat(keyFn(o)).forEach(function (k) { var v = valFn(o, k); var e = m[k.key || k] || (m[k.key || k] = { k: k.key || k, n: 0, v: 0 }); e.n += v[0]; e.v += v[1]; }); }); return Object.keys(m).map(function (k) { return m[k]; }); };
+    var byProduct = {}; L.forEach(function (o) { o.lines.forEach(function (l) { var e = byProduct[l.name] || (byProduct[l.name] = { k: l.name, n: 0, v: 0 }); e.n += l.qty; e.v += l.total; }); });
+    var prod = Object.keys(byProduct).map(function (k) { return byProduct[k]; }).sort(function (a, b) { return b.v - a.v; });
+    var city = group(function (o) { return o.customer.city || 'Not given'; }, function (o) { return [1, o.total]; }).sort(function (a, b) { return b.v - a.v; });
+    var week = group(function (o) { var d = ist(o.createdAt), wd = new Date(d + 'T00:00:00Z').getUTCDay(); return addDays(d, -((wd + 6) % 7)); }, function (o) { return [1, o.total]; }).sort(function (a, b) { return a.k < b.k ? 1 : -1; });
+    var pay = group(function (o) { return o.paymentStatus === 'paid' ? (o.payment === 'upi' ? 'UPI (online)' : 'Card (online)') : 'Cash on delivery'; }, function (o) { return [1, o.total]; });
+    var src = group(function (o) { return o.source || 'website'; }, function (o) { return [1, o.total]; });
+    var cps = group(function (o) { return o.coupon ? o.coupon : []; }, function (o) { return [1, o.discount || 0]; });
+    var table = function (title, rows, nLabel, vLabel) {
+      var max = Math.max.apply(null, rows.map(function (r) { return r.v; }).concat([1]));
+      return '<div class="card"><h3>' + title + '</h3>' + (!rows.length ? '<p class="muted">No data.</p>' : '<table class="items">' + rows.map(function (r) {
+        return '<tr><td>' + h(r.k) + '<div class="barline" style="width:' + Math.round(r.v / max * 100) + '%"></div></td><td class="r">' + r.n + ' ' + nLabel + '</td><td class="r amt">' + (vLabel === 'inr' ? inr(r.v) : r.v) + '</td></tr>';
+      }).join('') + '</table>') + '</div>';
+    };
+    main.innerHTML = head('Reports', 'Sales from orders that are placed or paid, not cancelled.', '<button class="btn" data-act="export-orders-range">Export these orders</button>' + (owner() ? '<a class="btn" href="/api/admin?action=backup" download>Download backup</a>' : '')) +
+      '<div class="bar"><div class="tabs">' + [['7', 'Last 7 days'], ['30', 'Last 30 days'], ['month', 'This month'], ['all', 'All time'], ['custom', 'Pick dates']].map(function (p) { return '<button class="tab" data-period="' + p[0] + '" aria-pressed="' + (RP.period === p[0]) + '">' + p[1] + '</button>'; }).join('') + '</div>' +
+      (RP.period === 'custom' ? '<div class="filters"><input type="date" id="rp-from" value="' + h(RP.from || '') + '" aria-label="From"><input type="date" id="rp-to" value="' + h(RP.to || '') + '" aria-label="To"></div>' : '') + '</div>' +
+      '<div class="kpis">' + kpi('Sales', inr(rev), plural(L.length, 'order')) + kpi('Average order', inr(L.length ? rev / L.length : 0), '') + kpi('Jars sold', jarsN, '') +
+      kpi('Discounts given', inr(L.reduce(function (t, o) { return t + (o.discount || 0); }, 0)), '') + kpi('Delivery fees', inr(L.reduce(function (t, o) { return t + (o.delivery || 0); }, 0)), '') +
+      kpi('Customers', Object.keys(L.reduce(function (m, o) { m[o.customer.phone] = 1; return m; }, {})).length, '') + '</div>' +
+      '<div class="cards">' + table('By product', prod, 'jars', 'inr') + table('By city', city, 'orders', 'inr') + table('By week (from Monday)', week.map(function (w) { return { k: 'Week of ' + day(w.k), n: w.n, v: w.v }; }), 'orders', 'inr') +
+      table('By payment', pay, 'orders', 'inr') + table('Where orders came from', src, 'orders', 'inr') + table('Coupons used', cps, 'orders', 'inr') + '</div>';
+    RP.list = L;
+    var f = $('rp-from'), t = $('rp-to');
+    if (f) { f.addEventListener('change', function () { RP.from = f.value; route(); }); t.addEventListener('change', function () { RP.to = t.value; route(); }); }
+  };
+  function exportOrders(list, name) {
+    csv(name, [['Order', 'Placed', 'Status', 'Payment', 'Payment status', 'Cash collected', 'Name', 'Phone', 'Email', 'City', 'PIN', 'Address', 'Items', 'Jars', 'Subtotal', 'Coupon', 'Discount', 'Delivery fee', 'Total', 'Delivery date', 'Time', 'Courier', 'Tracking', 'Customer note', 'Team note', 'Source', 'Razorpay payment']]
+      .concat(list.map(function (o) { var c = o.customer; return [o.number, when(o.createdAt), LABEL[o.status], o.payment, o.paymentStatus, o.paymentStatus === 'cod' ? (o.cashCollected ? 'yes' : 'no') : '', c.name, c.phone, c.email, c.city, c.pin, c.address, itemsText(o), jars(o), o.subtotal, o.coupon, o.discount, o.delivery, o.total, o.deliveryDate, o.deliveryTime, o.courier, o.tracking, c.note, o.staffNote, o.source, o.razorpayPaymentId || '']; })));
+  }
+
+  // ---------- online payments (Razorpay) ----------
+  VIEWS.payments = function (main) {
+    main.innerHTML = head('Online payments', 'Straight from Razorpay: every card and UPI checkout, paid or not.', '<button class="btn" data-act="payments-reload">Reload</button>') + '<div id="pay-list"><div class="empty">Loading from Razorpay…</div></div>';
+    if (PAYMENTS) drawPayments(); else loadPayments();
+  };
+  function loadPayments() {
+    return api('payments').then(function (d) { PAYMENTS = d.payments; drawPayments(); }).catch(function (e) { var b = $('pay-list'); if (b) b.innerHTML = '<div class="empty">' + h(e.message) + '</div>'; });
+  }
+  function drawPayments() {
+    var b = $('pay-list'); if (!b) return;
+    if (!PAYMENTS.length) { b.innerHTML = '<div class="empty">No online payments yet.</div>'; return; }
+    b.innerHTML = '<table class="tbl resp"><thead><tr><th>When</th><th>Customer</th><th>Maika order</th><th class="r">Amount</th><th>Payment</th><th></th></tr></thead><tbody>' + PAYMENTS.map(function (p) {
+      var pay = p.payments.filter(function (x) { return x.status === 'captured' || x.status === 'authorized' || x.status === 'refunded'; })[0] || p.payments[0];
+      var mk = p.notes.maika_order || (/^MK-/.test(p.receipt || '') ? p.receipt : '');
+      return '<tr><td>' + h(when(new Date(p.created * 1000).toISOString())) + '<span class="sub">' + h(p.id) + '</span></td><td>' + h(p.notes.customer || '') + '<span class="sub">' + h(p.notes.phone || '') + '</span></td>' +
+        '<td>' + (mk ? (byNumber(mk) ? '<a href="#orders/' + h(mk) + '">' + h(mk) + '</a>' : h(mk)) : '<span class="muted">—</span>') + '</td><td class="r amt">' + inr(p.amount) + '</td>' +
+        '<td>' + (pay ? '<span class="pill ' + (pay.status === 'captured' ? 'pay-paid' : pay.status === 'refunded' ? 'pay-refunded' : 'pay-pending') + '">' + h(pay.status) + '</span><span class="sub">' + h(pay.method || '') + ' ' + h(pay.vpa || pay.card || pay.bank || pay.wallet || '') + '</span>' : '<span class="pill pay-pending">not paid</span>') + '</td>' +
+        '<td class="r">' + (owner() && pay && pay.status === 'authorized' ? '<button class="btn btn--sm" data-act="capture" data-pid="' + h(pay.id) + '" data-amt="' + pay.amount + '">Capture</button>' : '') + '</td></tr>';
+    }).join('') + '</tbody></table>';
+  }
+
+  // ---------- team & setup ----------
+  VIEWS.team = function (main) {
+    var html = head('Team & setup', 'Logins for the team, your password, and what is switched on.');
+    if (D.mustChange) html += '<div class="warn"><h3>Set your own password</h3><p style="margin:0">You logged in with a temporary password. Choose your own below.</p></div>';
+    html += '<div class="cards">';
+    if (!ME.master) html += '<form class="card" data-form="password"><h3>My password</h3><label class="f"><span>Current password</span><input type="password" name="current" autocomplete="current-password" required></label>' +
+      '<label class="f mt"><span>New password (10+ characters)</span><input type="password" name="password" autocomplete="new-password" required minlength="10"></label><div class="row mt"><button class="btn btn--primary btn--sm" type="submit">Change password</button></div></form>';
+    html += '<div class="card"><h3>What is switched on</h3><ul class="checks">' +
+      check(SETUP.db, 'Database (Supabase)', SETUP.db ? 'Orders, products, codes and logins are saved.' + (SETUP.dbKind === 'file' ? ' (local test file)' : '') : 'Add SUPABASE_URL and SUPABASE_SERVICE_KEY in Vercel and run supabase/schema.sql.') +
+      check(SETUP.payments, 'Online payments (Razorpay)', SETUP.payments ? (SETUP.live ? 'Live keys.' : 'Test keys.') : 'Add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in Vercel.') +
+      check(SETUP.webhook, 'Razorpay webhook', SETUP.webhook ? 'Payments are confirmed even if the customer closes the page.' : 'Optional: add the webhook in Razorpay and RAZORPAY_WEBHOOK_SECRET in Vercel.') +
+      check(SETUP.email, 'Emails (Resend)', SETUP.email ? 'Customer and team emails are on.' : 'Add RESEND_API_KEY in Vercel (verify maika.food in Resend).') +
+      check(SETUP.notify, 'New-order emails to the team', SETUP.notify ? 'Set in NOTIFY_EMAIL.' : 'Add NOTIFY_EMAIL in Vercel (one or more emails, comma-separated).') +
+      '</ul>' + (owner() && SETUP.email && SETUP.notify ? '<button class="btn btn--sm mt" data-act="test-email">Send a test email</button>' : '') + '</div>';
+    html += '</div>';
+    if (owner() && !NEEDS_DB) {
+      html += '<div class="spread mt2"><h3 style="font-size:18px">Team logins</h3><button class="btn btn--primary" data-act="staff-new">+ Add a login</button></div><p class="small muted">Owners can do everything. Team can see and update orders, the batch list, customers and reports, but not prices, codes, dates, refunds or logins.</p>' +
+        (!D.staff.length ? '<div class="empty">No team logins yet. Add one for yourself, Maa and anyone who helps.</div>' : '<table class="tbl resp"><thead><tr><th>Name</th><th>Role</th><th>Last login</th><th>Status</th><th></th></tr></thead><tbody>' + D.staff.map(function (u) {
+          var self = u.email === ME.email;
+          return '<tr><td><b>' + h(u.name || u.email) + '</b><span class="sub">' + h(u.email) + '</span></td><td>' + (u.role === 'owner' ? 'Owner' : 'Team') + '</td><td>' + h(u.lastLogin ? when(u.lastLogin) : 'Never') + '</td><td>' + (u.active ? '<span class="pill pay-paid">On</span>' : '<span class="pill">Off</span>') + '</td>' +
+            '<td class="r"><div class="row" style="justify-content:flex-end"><button class="btn btn--sm" data-act="staff-edit" data-email="' + h(u.email) + '">Edit</button>' + (self ? '' : '<button class="btn btn--sm" data-act="staff-reset" data-email="' + h(u.email) + '">New password</button><button class="btn btn--sm btn--danger" data-act="staff-del" data-email="' + h(u.email) + '">Delete</button>') + '</div></td></tr>';
+        }).join('') + '</tbody></table>');
+      html += '<p class="small muted mt">The master password (ADMIN_PASSWORD in Vercel) always logs in as owner. Keep it safe and use personal logins day to day.</p>';
+    }
+    main.innerHTML = html;
+  };
+  function check(ok, title, text) { return '<li><span class="ic' + (ok ? '' : ' no') + '">' + (ok ? '✓' : '!') + '</span><span><b>' + h(title) + '</b><span class="sub">' + h(text) + '</span></span></li>'; }
+  function staffForm(u) {
+    var isNew = !u; u = u || { role: 'staff', active: true };
+    openDrawer('<header><h2 id="dr-title">' + (isNew ? 'Add a login' : 'Edit ' + h(u.name || u.email)) + '</h2><button class="btn btn--sm" data-close>Close</button></header><form id="st-form"><section>' +
+      '<label class="f"><span>Name</span><input type="text" name="name" value="' + h(u.name || '') + '" required></label>' +
+      '<label class="f mt"><span>Email (they log in with this)</span><input type="email" name="email" value="' + h(u.email || '') + '"' + (isNew ? '' : ' readonly') + ' required></label>' +
+      '<label class="f mt"><span>Role</span><select name="role"><option value="staff"' + (u.role !== 'owner' ? ' selected' : '') + '>Team: orders and batch list</option><option value="owner"' + (u.role === 'owner' ? ' selected' : '') + '>Owner: everything</option></select></label>' +
+      '<label class="chk mt"><input type="checkbox" name="active"' + (u.active ? ' checked' : '') + '> Login is on</label>' +
+      '<div class="row mt2"><button class="btn btn--primary" type="submit">' + (isNew ? 'Create login' : 'Save') + '</button></div><p class="msg" id="st-msg"></p><div id="st-secret"></div></section></form>');
+    $('st-form').addEventListener('submit', function (e) {
+      e.preventDefault(); var f = this;
+      api('staff-save', { isNew: isNew, name: f.name.value.trim(), email: f.email.value.trim(), role: f.role.value, active: f.active.checked }).then(function (d) {
+        load();
+        if (d.tempPassword) { showSecret('st-secret', f.email.value.trim(), d.tempPassword); f.querySelector('[type=submit]').disabled = true; }
+        else { closeDrawer(); toast('Saved'); }
+      }).catch(function (err) { $('st-msg').textContent = err.message; });
+    });
+  }
+  function showSecret(boxId, email, pw) {
+    $(boxId).innerHTML = '<div class="secret mt"><p style="margin:0 0 6px">Temporary password for <b>' + h(email) + '</b>. It is shown only once: share it privately. They will be asked to choose their own.</p><code>' + h(pw) + '</code>' +
+      '<div class="row mt"><button class="btn btn--sm" type="button" data-copy="' + h(pw) + '">Copy</button></div></div>';
+  }
+
+  // ---------- clicks and forms ----------
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (t.closest('[data-close]')) { closeDrawer(); return; }
+    if (t.closest('[data-stop]')) return;
+    var cp = t.closest('[data-copy]'); if (cp) { (navigator.clipboard ? navigator.clipboard.writeText(cp.dataset.copy) : Promise.reject()).then(function () { toast('Copied'); }, function () { toast('Select and copy it by hand', true); }); return; }
+    var row = t.closest('[data-order]'); if (row && !t.closest('a,button')) { if (location.hash === '#orders/' + row.dataset.order) openOrder(row.dataset.order); else location.hash = '#orders/' + row.dataset.order; return; }
+    var cr = t.closest('[data-cust]'); if (cr && !t.closest('a,button')) { location.hash = '#customers/' + cr.dataset.cust; return; }
+    var tab = t.closest('[data-tab]'); if (tab) { OF.tab = tab.dataset.tab; route(); return; }
+    var per = t.closest('[data-period]'); if (per) { RP.period = per.dataset.period; route(); return; }
+    var dayBtn = t.closest('[data-day]'); if (dayBtn) { var d = dayBtn.dataset.day, i = DRAFT_CLOSED.indexOf(d); if (i >= 0) DRAFT_CLOSED.splice(i, 1); else DRAFT_CLOSED.push(d); drawCal(); return; }
+    var un = t.closest('[data-unclose]'); if (un) { DRAFT_CLOSED.splice(DRAFT_CLOSED.indexOf(un.dataset.unclose), 1); drawCal(); return; }
+    var b = t.closest('[data-act]'); if (!b) return;
+    var act = b.dataset.act, num = $('drawer').dataset.order;
+    if (act === 'add-order') addOrderForm();
+    else if (act === 'clear-filters') { OF = { tab: OF.tab, q: '', from: '', to: '' }; route(); }
+    else if (act === 'export-orders') exportOrders(orderList(), 'maika-orders-' + D.today + '.csv');
+    else if (act === 'export-orders-range') exportOrders(RP.list || [], 'maika-orders-report-' + D.today + '.csv');
+    else if (act === 'print-slips') { var l = orderList().filter(function (o) { return o.status !== 'cancelled'; }); if (!l.length) return toast('No orders to print', true); printNow(l.map(slipHtml).join('')); }
+    else if (act === 'set-status') {
+      var s = b.dataset.s, o = byNumber(num); if (!o || o.status === s) return;
+      if (s === 'cancelled' && !confirm('Cancel order ' + num + '? Stock goes back.' + (o.paymentStatus === 'paid' ? ' This does not refund the money: use Refund for that.' : ''))) return;
+      var n = $('d-notify'); updateOrder(num, { status: s, notify: n ? n.checked : false }, LABEL[s]);
+    }
+    else if (act === 'save-order') updateOrder(num, { deliveryDate: $('d-date').value, deliveryTime: $('d-time').value, courier: $('d-courier').value, tracking: $('d-track').value, staffNote: $('d-note').value });
+    else if (act === 'slip') { var so = byNumber(num); if (so) printNow(slipHtml(so)); }
+    else if (act === 'refund') {
+      var ro = byNumber(num); var c = prompt('This sends ' + inr(ro.total) + ' back to the customer and cancels the order. Type REFUND to confirm.');
+      if (c !== 'REFUND') return;
+      api('refund', { number: num, confirm: 'REFUND' }).then(function (d) { for (var i = 0; i < D.orders.length; i++) if (D.orders[i].number === num) D.orders[i] = d.order; toast('Refund started'); openOrder(num); }).catch(fail);
+    }
+    else if (act === 'batch-print') { var bd = b.dataset.d, bt = batchTotals(batchOrders(bd)); printNow('<h1>Maika batch: ' + h(day(bd, true)) + '</h1><table><tr><th>Sweet</th><th>Jars</th></tr>' + bt.rows.map(function (r) { return '<tr><td>' + h(r[0]) + '</td><td><b>' + r[1] + '</b></td></tr>'; }).join('') + '<tr><td><b>Total</b></td><td><b>' + bt.total + '</b></td></tr></table><h2>Orders</h2><table>' + batchOrders(bd).map(function (o) { return '<tr><td>' + h(o.number) + '</td><td>' + h(o.customer.name) + '</td><td>' + h(itemsText(o)) + '</td></tr>'; }).join('') + '</table>'); }
+    else if (act === 'batch-wa') { var wd = b.dataset.d, wt = batchTotals(batchOrders(wd)); window.open('https://wa.me/?text=' + encodeURIComponent('Maika batch for ' + day(wd, true) + ':\n' + wt.rows.map(function (r) { return '• ' + r[0] + ': ' + r[1]; }).join('\n') + '\nTotal: ' + wt.total + ' jars, ' + batchOrders(wd).length + ' orders'), '_blank', 'noopener'); }
+    else if (act === 'batch-slips') printNow(batchOrders(b.dataset.d).map(slipHtml).join(''));
+    else if (act === 'batch-made') {
+      var md = batchOrders(b.dataset.d).filter(function (o) { return ['new', 'confirmed'].indexOf(o.status) >= 0; });
+      if (!confirm('Mark ' + md.length + ' orders for ' + day(b.dataset.d) + ' as made? Customers are not emailed for this.')) return;
+      b.disabled = true;
+      md.reduce(function (p, o) { return p.then(function () { return api('order-update', { number: o.number, status: 'made', notify: false }).then(function (d) { var i = D.orders.indexOf(o); if (i >= 0) D.orders[i] = d.order; }); }); }, Promise.resolve())
+        .then(function () { toast('Marked as made'); route(); }).catch(function (err) { fail(err); route(); });
+    }
+    else if (act === 'export-customers') csv('maika-customers-' + D.today + '.csv', [['Name', 'Phone', 'Email', 'City', 'Orders', 'Spent', 'Last order']].concat(customers().map(function (c) { return [c.name, c.phone, c.email, c.city, c.orders.length, c.spent, when(c.last)]; })));
+    else if (act === 'coupon-new') couponForm(null);
+    else if (act === 'coupon-edit') couponForm(D.coupons.filter(function (c) { return c.code === b.dataset.code; })[0]);
+    else if (act === 'coupon-toggle') { var tc = D.coupons.filter(function (c) { return c.code === b.dataset.code; })[0]; api('coupon-save', Object.assign({}, tc, { active: !tc.active, isNew: false })).then(function () { toast(tc.active ? 'Code turned off' : 'Code turned on'); load(); }).catch(fail); }
+    else if (act === 'coupon-del') { if (confirm('Delete code ' + b.dataset.code + '?')) api('coupon-delete', { code: b.dataset.code }).then(function () { toast('Deleted'); load(); }).catch(fail); }
+    else if (act === 'payments-reload') { PAYMENTS = null; route(); }
+    else if (act === 'capture') { if (confirm('Capture ' + inr(b.dataset.amt) + '?')) api('capture', { paymentId: b.dataset.pid, amount: Number(b.dataset.amt) }).then(function () { toast('Captured'); PAYMENTS = null; route(); }).catch(fail); }
+    else if (act === 'staff-new') staffForm(null);
+    else if (act === 'staff-edit') staffForm(D.staff.filter(function (u) { return u.email === b.dataset.email; })[0]);
+    else if (act === 'staff-reset') { if (confirm('Make a new temporary password for ' + b.dataset.email + '? Their old password stops working.')) api('staff-reset', { email: b.dataset.email }).then(function (d) { openDrawer('<header><h2 id="dr-title">New password</h2><button class="btn btn--sm" data-close>Close</button></header><section id="rs-box"></section>'); showSecret('rs-box', b.dataset.email, d.tempPassword); }).catch(fail); }
+    else if (act === 'staff-del') { if (confirm('Delete the login for ' + b.dataset.email + '?')) api('staff-delete', { email: b.dataset.email }).then(function () { toast('Deleted'); load(); }).catch(fail); }
+    else if (act === 'test-email') api('test-email', {}).then(function () { toast('Test email sent'); }).catch(fail);
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.matches('tr.click')) e.target.click(); });
+  document.addEventListener('submit', function (e) {
+    var f = e.target.closest('[data-form]'); if (!f) return;
+    e.preventDefault();
+    var kind = f.dataset.form, btn = f.querySelector('[type=submit]'); if (btn) btn.disabled = true;
+    var done = function () { if (btn) btn.disabled = false; };
+    if (kind === 'product') {
+      api('product-save', { id: f.dataset.id, price: f.price.value, pack: f.pack.value, stock: f.stock.value, active: f.active.checked, soldOut: f.soldOut.checked })
+        .then(function () { toast('Saved'); return load(); }).catch(fail).then(done);
+    } else if (kind === 'delivery') {
+      var body = { closed: DRAFT_CLOSED }; ['firstDate', 'leadDays', 'chipDays', 'dailyJars', 'fee', 'freeFrom'].forEach(function (k) { body[k] = f[k].value; });
+      api('delivery-save', body).then(function () { toast('Delivery settings saved'); return load(); }).catch(fail).then(done);
+    } else if (kind === 'password') {
+      api('password', { current: f.current.value, password: f.password.value }).then(function () { f.reset(); toast('Password changed'); return load(); }).catch(fail).then(done);
+    }
+  });
+
+  boot();
 })();
 </script>
 </body>

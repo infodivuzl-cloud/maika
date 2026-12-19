@@ -121,6 +121,10 @@
   .co-items { list-style: none; margin: 0; padding: 0 16px; }
   .co-item { position: relative; display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 14px; padding: 16px 28px 16px 0; border-bottom: 2px solid rgba(17, 17, 17, .35); }
   .co-item:last-child { border-bottom: 0; }
+  .co-sizes { display: inline-grid; grid-template-columns: 1fr 1fr; margin-top: 8px; border: 2px solid var(--ink); }
+  .co-sizes button { min-height: 28px; padding: 0 12px; border: 0; background: var(--field, #fff); color: var(--ink); font-family: inherit; font-weight: 700; font-size: 12.5px; line-height: 1; cursor: pointer; }
+  .co-sizes button + button { border-left: 2px solid var(--ink); }
+  .co-sizes button[aria-pressed="true"] { background: #C5120E; color: #fff; }
   .co-item__img { width: 92px; height: 92px; display: grid; place-items: center; background: var(--paper); }
   .co-item__img img { max-width: 80%; max-height: 86%; object-fit: contain; }
   .co-item h3 { margin: 2px 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
@@ -328,13 +332,19 @@
   /* products added in the admin: the last catalogue this device saw (saved by site.js) */
   function addLive(id, live) {
     var p = PRODUCTS[id] || (PRODUCTS[id] = { name: live.name, desc: live.ing || '', pack: live.pack, price: live.price });
-    p.name = live.name; p.price = live.price; p.pack = live.pack; p.image = live.image; p.available = live.available !== false; p.left = live.left || null;
+    p.name = live.name; p.price = live.price; p.price500 = live.price500 || null; p.pack = live.pack; p.image = live.image; p.available = live.available !== false; p.left = live.left || null;
   }
   var cachedProducts = read('maika-products', null);
   if (cachedProducts && typeof cachedProducts === 'object') Object.keys(cachedProducts).forEach(function (id) { addLive(id, cachedProducts[id]); });
   var cart = read(CART_KEY, []);
   if (!Array.isArray(cart)) cart = [];
-  cart = cart.filter(function (i) { return i && PRODUCTS[i.id] && i.qty > 0; });
+  /* sizes: the normal pack (250 g), and 500 g when the admin has set a 500 g price */
+  function sz(i) { return i && i.size === '500' ? '500' : ''; }
+  function unit(p, size) { return size === '500' && p.price500 ? p.price500 : p.price; }
+  function packOf(p, size) { return size === '500' ? '500 g' : p.pack; }
+  function okItem(i) { var p = i && PRODUCTS[i.id]; return Boolean(p && i.qty > 0 && (!sz(i) || p.price500)); }
+  function findItem(id, size) { return cart.filter(function (x) { return x.id === id && sz(x) === (size || ''); })[0]; }
+  cart = cart.filter(okItem);
 
   var list = document.getElementById('co-items'), empty = document.getElementById('co-empty');
   var submit = document.getElementById('co-submit');
@@ -348,18 +358,26 @@
       var p = PRODUCTS[it.id], li = el('li', 'co-item');
       var pic = el('div', 'co-item__img'), img = el('img');
       img.src = p.image || '/images/jar-' + it.id + '.webp'; img.alt = ''; img.loading = 'lazy'; pic.appendChild(img);
-      var info = el('div'); info.appendChild(el('h3', null, p.name));
+      var s = sz(it), info = el('div'); info.appendChild(el('h3', null, p.name));
       if (p.available === false) info.appendChild(el('p', 'co-sold', 'Sold out. Please remove it.'));
-      else info.appendChild(el('p', null, p.pack + ' · ' + rupees(p.price) + ' each' + (p.left ? ' · only ' + p.left + ' left' : '')));
+      else info.appendChild(el('p', null, packOf(p, s) + ' · ' + rupees(unit(p, s)) + ' each' + (p.left ? ' · only ' + p.left + ' left' : '')));
+      if (p.price500 && p.available !== false) {
+        var sw = el('div', 'co-sizes'); sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', 'Size of ' + p.name);
+        [['', p.pack], ['500', '500 g']].forEach(function (o) {
+          var b = el('button', null, o[1]); b.type = 'button'; b.dataset.act = 'size'; b.dataset.id = it.id; b.dataset.size = s; b.dataset.to = o[0];
+          b.setAttribute('aria-pressed', String(s === o[0])); sw.appendChild(b);
+        });
+        info.appendChild(sw);
+      }
       var row = el('div', 'co-item__row'), qty = el('div', 'co-qty');
       var dec = el('button', null, '−'), out = el('output', null, it.qty), inc = el('button', null, '+');
-      dec.type = inc.type = 'button'; dec.dataset.act = 'dec'; inc.dataset.act = 'inc'; dec.dataset.id = inc.dataset.id = it.id;
+      dec.type = inc.type = 'button'; dec.dataset.act = 'dec'; inc.dataset.act = 'inc'; dec.dataset.id = inc.dataset.id = it.id; dec.dataset.size = inc.dataset.size = s;
       dec.setAttribute('aria-label', 'One less ' + p.name); inc.setAttribute('aria-label', 'One more ' + p.name);
       out.setAttribute('aria-label', it.qty + ' ' + p.name);
       qty.appendChild(dec); qty.appendChild(out); qty.appendChild(inc);
-      row.appendChild(qty); row.appendChild(el('span', 'co-price', p.price ? rupees(p.price * it.qty) : ''));
+      row.appendChild(qty); row.appendChild(el('span', 'co-price', p.price ? rupees(unit(p, s) * it.qty) : ''));
       info.appendChild(row);
-      var rm = el('button', 'co-remove'); rm.type = 'button'; rm.dataset.act = 'remove'; rm.dataset.id = it.id;
+      var rm = el('button', 'co-remove'); rm.type = 'button'; rm.dataset.act = 'remove'; rm.dataset.id = it.id; rm.dataset.size = s;
       rm.setAttribute('aria-label', 'Remove ' + p.name);
       rm.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
       li.appendChild(pic); li.appendChild(info); li.appendChild(rm); list.appendChild(li);
@@ -376,7 +394,7 @@
     updatePayUi();
   }
   function totals() {
-    var sub = cart.reduce(function (s, i) { return s + PRODUCTS[i.id].price * i.qty; }, 0);
+    var sub = cart.reduce(function (s, i) { return s + unit(PRODUCTS[i.id], sz(i)) * i.qty; }, 0);
     var disc = COUPON ? Math.min(COUPON.discount || 0, sub) : 0;
     var del = sub >= DELIVERY.freeFrom || (COUPON && COUPON.freeDelivery) ? 0 : DELIVERY.fee;
     return { sub: sub, disc: disc, del: del, total: sub - disc + del };
@@ -393,7 +411,7 @@
     return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) { var e = new Error(d.error || 'Something went wrong. Please try again.'); e.status = r.status; throw e; } return d; }); });
   }
-  function items() { return cart.map(function (i) { return { id: i.id, qty: i.qty }; }); }
+  function items() { return cart.map(function (i) { var x = { id: i.id, qty: i.qty }; if (sz(i)) x.size = sz(i); return x; }); }
 
   /* Live prices, stock, delivery dates and payment options (set in the admin and in Vercel) */
   var SAVES = false;
@@ -401,6 +419,7 @@
     if (!c) return;
     if (c.products) { Object.keys(c.products).forEach(function (id) { addLive(id, c.products[id]); }); write('maika-products', c.products); }
     Object.keys(PRODUCTS).forEach(function (id) { if (c.products && !c.products[id]) PRODUCTS[id].available = false; });
+    var before = cart.length; cart = cart.filter(okItem); if (cart.length !== before) write(CART_KEY, cart);
     if (c.delivery) DELIVERY = c.delivery;
     if (c.dates) { DATES = c.dates; buildDates(); }
     SAVES = Boolean(c.orders && c.orders.saved);
@@ -417,11 +436,18 @@
   }).catch(function () {});
   list.addEventListener('click', function (e) {
     var b = e.target.closest('button[data-act]'); if (!b) return;
-    var it = cart.filter(function (x) { return x.id === b.dataset.id; })[0]; if (!it) return;
-    if (b.dataset.act === 'inc') it.qty++; else if (b.dataset.act === 'dec') it.qty--;
+    var size = b.dataset.size || '', it = findItem(b.dataset.id, size); if (!it) return;
+    if (b.dataset.act === 'size') {
+      var to = b.dataset.to || ''; if (to === size) return;
+      var other = findItem(b.dataset.id, to);
+      if (other) { other.qty += it.qty; cart = cart.filter(function (x) { return x !== it; }); }
+      else if (to) it.size = to; else delete it.size;
+      size = to;
+    }
+    else if (b.dataset.act === 'inc') it.qty++; else if (b.dataset.act === 'dec') it.qty--;
     if (b.dataset.act === 'remove' || it.qty < 1) cart = cart.filter(function (x) { return x !== it; });
     write(CART_KEY, cart); render(); recheckCoupon();
-    var again = list.querySelector('button[data-act="' + b.dataset.act + '"][data-id="' + b.dataset.id + '"]');
+    var again = list.querySelector('button[data-act="' + b.dataset.act + '"][data-id="' + b.dataset.id + '"][data-size="' + size + '"]');
     if (again) again.focus(); else if (list.querySelector('button')) list.querySelector('button').focus();
   });
 
@@ -511,7 +537,7 @@
     function message(number, extra) {
       var t = totals(), lines = ["Hi Maika, I'd like to place an order:", ''];
       if (number) lines.splice(1, 0, 'Order number: ' + number);
-      cart.forEach(function (i) { lines.push('• ' + i.qty + ' × ' + PRODUCTS[i.id].name); });
+      cart.forEach(function (i) { lines.push('• ' + i.qty + ' × ' + PRODUCTS[i.id].name + ' (' + packOf(PRODUCTS[i.id], sz(i)) + ')'); });
       lines.push('', 'Name: ' + customer.name, 'Phone: +91 ' + customer.phone);
       if (customer.email) lines.push('Email: ' + customer.email);
       lines.push('Address: ' + addr, 'Delivery: ' + when + ', ' + v('co-time'));

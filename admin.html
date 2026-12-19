@@ -308,7 +308,7 @@
   function live(o) { return o.paymentStatus === 'cod' || o.paymentStatus === 'paid' || o.paymentStatus === 'refunded'; }
   function counted(o) { return live(o) && o.status !== 'cancelled'; }
   function jars(o) { return (o.lines || []).reduce(function (t, l) { return t + l.qty; }, 0); }
-  function itemsText(o) { return (o.lines || []).map(function (l) { return l.qty + ' × ' + l.name; }).join(', '); }
+  function itemsText(o) { return (o.lines || []).map(function (l) { return l.qty + ' × ' + l.name + (l.size ? ' ' + l.pack : ''); }).join(', '); }
   function pill(st) { return '<span class="pill st-' + h(st) + '">' + h(LABEL[st] || st) + '</span>'; }
   function payPill(o) {
     var t = o.paymentStatus === 'paid' ? 'Paid' : o.paymentStatus === 'refunded' ? 'Refunded' : o.paymentStatus === 'pending' ? 'Not paid' : (o.cashCollected ? 'Cash collected' : 'Cash due');
@@ -571,7 +571,8 @@
     var t = addDays(D.today, 1), first = D.delivery.firstDate && D.delivery.firstDate > t ? D.delivery.firstDate : t;
     var html = '<header><h2 id="dr-title">Add an order</h2><button class="btn btn--sm" data-close>Close</button></header><form id="add-form">' +
       '<section><h4>Items</h4><div class="qtygrid">' + D.products.filter(function (p) { return p.active; }).map(function (p) {
-        return '<label for="aq-' + p.id + '">' + h(p.name) + ' <span class="muted small">' + inr(p.price) + (p.stock != null ? ' · ' + p.stock + ' left' : '') + '</span></label><input type="number" min="0" max="20" id="aq-' + p.id + '" data-pid="' + p.id + '" value="0">';
+        return '<label for="aq-' + p.id + '">' + h(p.name) + ' ' + h(p.pack) + ' <span class="muted small">' + inr(p.price) + (p.stock != null ? ' · ' + p.stock + ' left' : '') + '</span></label><input type="number" min="0" max="20" id="aq-' + p.id + '" data-pid="' + p.id + '" value="0">' +
+          (p.price500 ? '<label for="aq5-' + p.id + '">' + h(p.name) + ' 500 g <span class="muted small">' + inr(p.price500) + '</span></label><input type="number" min="0" max="20" id="aq5-' + p.id + '" data-pid="' + p.id + '" data-size="500" value="0">' : '');
       }).join('') + '</div><label class="f mt"><span>Coupon code (optional)</span><input type="text" id="a-coupon" autocapitalize="characters"></label></section>' +
       '<section><h4>Customer</h4><div class="grid2"><label class="f"><span>Name *</span><input type="text" id="a-name" required></label><label class="f"><span>Phone (10 digits) *</span><input type="tel" id="a-phone" maxlength="10" inputmode="numeric" required></label>' +
       '<label class="f"><span>Email</span><input type="email" id="a-email"></label><label class="f"><span>City</span><input type="text" id="a-city"></label>' +
@@ -584,7 +585,7 @@
     openDrawer(html);
     $('add-form').addEventListener('submit', function (e) {
       e.preventDefault();
-      var items = [].map.call(this.querySelectorAll('[data-pid]'), function (i) { return { id: i.dataset.pid, qty: Number(i.value) }; }).filter(function (i) { return i.qty > 0; });
+      var items = [].map.call(this.querySelectorAll('[data-pid]'), function (i) { var it = { id: i.dataset.pid, qty: Number(i.value) }; if (i.dataset.size) it.size = i.dataset.size; return it; }).filter(function (i) { return i.qty > 0; });
       var v = function (id) { return $(id).value.trim(); };
       api('order-add', {
         items: items, coupon: v('a-coupon'), deliveryDate: v('a-date'), deliveryTime: v('a-time'), source: v('a-source'), paid: v('a-paid') === 'paid',
@@ -698,7 +699,7 @@
         return '<tr><td class="star-c"><button class="star' + (p.bestseller ? ' on' : '') + '" data-act="prod-star" data-id="' + h(p.id) + '" aria-pressed="' + Boolean(p.bestseller) + '" title="' + (p.bestseller ? 'Best seller: tap to remove' : 'Mark as best seller') + '" aria-label="Best seller: ' + h(p.name) + '">' + (p.bestseller ? '★' : '☆') + '</button></td>' +
           '<td class="wide"><div class="pcell"><img src="' + h(p.image) + '" alt="" loading="lazy"><div><b>' + h(p.name) + '</b>' + (p.bestseller ? ' <span class="pill bs">Best seller</span>' : '') + '<span class="sub">' + h(p.pack) + (p.ing ? ' · ' + h(p.ing) : '') + '</span></div></div></td>' +
           '<td><span class="sub-m">Category </span>' + h(CATS[p.category] || p.category) + '</td>' +
-          '<td class="r"><span class="sub-m">Price </span><b>' + inr(p.price) + '</b></td>' +
+          '<td class="r"><span class="sub-m">Price </span><b>' + inr(p.price) + '</b>' + (p.price500 ? '<span class="sub">500 g: ' + inr(p.price500) + '</span>' : '') + '</td>' +
           '<td class="r"><span class="sub-m">MRP </span>' + (p.mrp && p.mrp > p.price ? '<s>' + inr(p.mrp) + '</s>' : '<span class="muted">–</span>') + '</td>' +
           '<td class="r"><span class="sub-m">Stock </span>' + (p.stock == null ? '<span class="muted">Not counted</span>' : '<b' + (p.stock <= 5 ? ' style="color:var(--red)"' : '') + '>' + p.stock + '</b>') + '</td>' +
           '<td><span class="pill ' + st[1] + '">' + st[0] + '</span></td>' +
@@ -720,6 +721,7 @@
       '<label class="f mt"><span>Description (products page)</span><textarea name="desc" maxlength="500">' + h(p.desc || '') + '</textarea></label></section>' +
       '<section><h4>Price and stock</h4><div class="grid2"><label class="f"><span>Price (₹) *</span><input type="number" name="price" min="1" value="' + h(p.price) + '" required></label>' +
       '<label class="f"><span>MRP (₹, optional)</span><input type="number" name="mrp" min="1" value="' + (p.mrp == null ? '' : h(p.mrp)) + '" placeholder="Shown crossed out"></label>' +
+      '<label class="f"><span>500 g price (₹)</span><input type="number" name="price500" min="1" value="' + (p.price500 == null ? '' : h(p.price500)) + '" placeholder="Empty = 250 g only"></label><span></span>' +
       '<label class="f"><span>Stock (jars)</span><input type="number" name="stock" min="0" value="' + (p.stock == null ? '' : h(p.stock)) + '" placeholder="Not counted"></label>' +
       '<label class="f"><span>Position on the website</span><input type="number" name="sort" min="0" max="999" value="' + (p.sort == null ? '' : h(p.sort)) + '" placeholder="Last"></label></div></section>' +
       '<section><h4>On the website</h4><label class="chk"><input type="checkbox" name="bestseller"' + (p.bestseller ? ' checked' : '') + '> ★ Best seller badge</label>' +
@@ -1011,7 +1013,7 @@
     var done = function () { if (btn) btn.disabled = false; };
     if (kind === 'product') {
       var fe = f.elements, pb = { id: f.dataset.id, isNew: f.dataset.new === 'true', bestseller: fe.bestseller.checked, active: fe.active.checked, soldOut: fe.soldOut.checked };
-      ['name', 'category', 'pack', 'ing', 'desc', 'price', 'mrp', 'stock', 'sort', 'image'].forEach(function (k) { pb[k] = fe[k].value; });
+      ['name', 'category', 'pack', 'ing', 'desc', 'price', 'mrp', 'price500', 'stock', 'sort', 'image'].forEach(function (k) { pb[k] = fe[k].value; });
       saveProduct(pb, pb.isNew ? pb.name + ' added' : 'Saved').then(function () { closeDrawer(); }).catch(fail).then(done);
     } else if (kind === 'delivery') {
       var body = { closed: DRAFT_CLOSED }; ['firstDate', 'leadDays', 'chipDays', 'dailyJars', 'fee', 'freeFrom'].forEach(function (k) { body[k] = f[k].value; });

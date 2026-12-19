@@ -635,3 +635,15 @@ body.menu-open .burger span { background: transparent; }
 .pg-head h1 { font: 800 clamp(40px, 5.2vw, 72px)/1.08 var(--round); text-transform: none; letter-spacing: -.015em; }
 .pg-head h1 .hl { display: inline-block; line-height: 1.1; padding: .06em .14em 0; margin-top: .08em; }
 .sec__head p { margin-top: 6px; }
+
+/* Size switch (250 g / 500 g) on product cards, product details and the cart */
+.sizes { display: grid; grid-template-columns: 1fr 1fr; margin-top: 12px; border: 2px solid var(--red); }
+.sizes button { min-height: 36px; padding: 0 8px; border: 0; background: var(--paper); color: var(--ink); font: 700 13.5px/1 var(--body); cursor: pointer; }
+.sizes button + button { border-left: 2px solid var(--red); }
+.sizes button[aria-pressed="true"] { background: var(--red); color: var(--paper); }
+.sizes button:hover:not([aria-pressed="true"]) { background: var(--sand); }
+.pd__buy .sizes { margin-top: 0; min-width: 200px; }
+.pd__buy .sizes button { min-height: 48px; font-size: 15px; }
+.sizes--sm { display: inline-grid; margin: 8px 0 0; border-width: 1.5px; }
+.sizes--sm button { min-height: 28px; padding: 0 10px; font-size: 12.5px; }
+.sizes--sm button + button { border-left-width: 1.5px; }

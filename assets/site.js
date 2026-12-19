@@ -49,11 +49,17 @@
   var SHIP = { fee: 79, freeFrom: 999 }, PKEY = 'maika-products';
   function inr(n) { return '\u20b9' + Number(n).toLocaleString('en-IN'); }
   function product(id) { for (var i = 0; i < CATALOG.length; i++) if (CATALOG[i].id === id) return CATALOG[i]; return null; }
+  /* sizes: the normal pack (250 g), and 500 g when the admin has set a 500 g price */
+  function sz(i) { return i && i.size === '500' ? '500' : ''; }
+  function unit(p, size) { return size === '500' && p.price500 ? p.price500 : p.price; }
+  function packOf(p, size) { return size === '500' ? '500 g' : (p.pack || '250 g'); }
+  function okItem(i) { var p = i && product(i.id); return Boolean(p && i.qty > 0 && (!sz(i) || p.price500)); }
+  var LIVE = {};
   function useProducts(map) {
     Object.keys(map).forEach(function (id) {
       var live = map[id], p = product(id);
       if (!p) { p = { id: id }; CATALOG.push(p); }
-      p.name = live.name; p.price = live.price; p.image = live.image; p.soldOut = live.available === false;
+      p.name = live.name; p.price = live.price; p.price500 = live.price500 || null; p.pack = live.pack; p.image = live.image; p.soldOut = live.available === false;
     });
     CATALOG.forEach(function (p) { if (!map[p.id]) p.soldOut = true; });
   }
@@ -73,7 +79,32 @@
     li.querySelectorAll('[data-price]').forEach(function (e) { e.dataset.price = id; e.innerHTML = priceHtml(live); });
     li.querySelectorAll('[data-pack]').forEach(function (e) { e.dataset.pack = id; e.textContent = live.pack; });
     li.querySelectorAll('[data-add]').forEach(function (b) { b.dataset.add = id; b.setAttribute('aria-label', 'Add ' + live.name + ' to cart'); });
+    sizes(li, live);
   }
+  function showSize(root, live, size) {
+    root.querySelectorAll('[data-price]').forEach(function (e) { e.innerHTML = size === '500' ? inr(live.price500) : priceHtml(live); });
+    root.querySelectorAll('[data-pack]').forEach(function (e) { e.textContent = size === '500' ? '500 g' : live.pack; });
+  }
+  function sizes(root, live) {
+    var btn = root.querySelector('[data-add]'); if (!btn) return;
+    var box = root.querySelector('.sizes');
+    if (!live.price500) { if (box) box.remove(); delete btn.dataset.size; return; }
+    if (!box) { box = el('div', 'sizes'); box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Size'); btn.parentNode.insertBefore(box, btn); }
+    var cur = btn.dataset.size || '';
+    box.innerHTML = '';
+    [['', live.pack || '250 g'], ['500', '500 g']].forEach(function (o) {
+      var b = el('button', null, o[1]); b.type = 'button'; b.dataset.sizePick = o[0]; b.setAttribute('aria-pressed', String(cur === o[0])); box.appendChild(b);
+    });
+    showSize(root, live, cur);
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-size-pick]'); if (!b) return;
+    var root = b.closest('li[id^="card-"], article.pd'), add = root && root.querySelector('[data-add]'); if (!add) return;
+    var live = LIVE[add.dataset.add]; if (!live) return;
+    add.dataset.size = b.dataset.sizePick;
+    b.parentNode.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    showSize(root, live, b.dataset.sizePick);
+  });
   function fillDetail(a, id, live) {
     a.id = id; a.hidden = false; a.setAttribute('aria-labelledby', 'pd-' + id);
     var img = a.querySelector('.pd__media img'); if (img) { if (live.image && img.getAttribute('src') !== live.image) img.src = live.image; img.alt = 'Maika ' + live.name + ' jar'; }
@@ -90,6 +121,7 @@
     a.querySelectorAll('[data-price]').forEach(function (e) { e.dataset.price = id; e.innerHTML = priceHtml(live); });
     a.querySelectorAll('[data-pack]').forEach(function (e) { e.dataset.pack = id; e.textContent = live.pack; });
     a.querySelectorAll('[data-add]').forEach(function (b) { b.dataset.add = id; b.setAttribute('aria-label', 'Add ' + live.name + ' to cart'); });
+    sizes(a, live);
   }
   function syncPage(map) {
     var ids = Object.keys(map);
@@ -125,11 +157,12 @@
 
   fetch('/api/catalog', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (c) {
     if (!c || !c.products) return;
+    LIVE = c.products;
     useProducts(c.products);
     try { localStorage.setItem(PKEY, JSON.stringify(c.products)); } catch (e) {}
     syncPage(c.products);
     if (c.delivery) SHIP = c.delivery;
-    cart = cart.filter(function (i) { return product(i.id); });
+    cart = cart.filter(okItem);
     if (drawer) render();
   }).catch(function () {});
 
@@ -137,9 +170,9 @@
   var KEY = 'maika-cart', cart = [];
   try { cart = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { cart = []; }
   if (!Array.isArray(cart)) cart = [];
-  cart = cart.filter(function (i) { return i && product(i.id) && i.qty > 0; });
+  cart = cart.filter(okItem);
   function save() { try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch (e) {} }
-  function find(id) { for (var i = 0; i < cart.length; i++) if (cart[i].id === id) return cart[i]; return null; }
+  function find(id, size) { size = size || ''; for (var i = 0; i < cart.length; i++) if (cart[i].id === id && sz(cart[i]) === size) return cart[i]; return null; }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function jar(id) { var i = el('img'), p = product(id); i.src = (p && p.image) || '/images/jar-' + id + '.webp'; i.alt = ''; i.loading = 'lazy'; return i; }
 
@@ -155,25 +188,33 @@
     var n = cart.reduce(function (t, i) { return t + i.qty; }, 0), word = n === 1 ? ' item' : ' items';
     counts.forEach(function (c) { c.textContent = n; });
     openers.forEach(function (o) { o.setAttribute('aria-label', 'Cart, ' + n + word); });
-    var sub = cart.reduce(function (t, i) { var p = product(i.id); return t + (p ? p.price * i.qty : 0); }, 0);
+    var sub = cart.reduce(function (t, i) { var p = product(i.id); return t + (p ? unit(p, sz(i)) * i.qty : 0); }, 0);
     document.getElementById('sum-items').textContent = n;
     document.getElementById('sum-sub').textContent = inr(sub);
     document.getElementById('sum-del').textContent = !cart.length ? inr(SHIP.fee) + ', free from ' + inr(SHIP.freeFrom) : (sub >= SHIP.freeFrom ? 'Free' : inr(SHIP.fee));
     list.textContent = '';
     cart.forEach(function (it) {
       var p = product(it.id), li = el('li', 'ci'), pic = el('div', 'ci__img'); pic.appendChild(jar(it.id));
-      var info = el('div'); info.appendChild(el('p', 'ci__name', p.name)); info.appendChild(el('p', 'ci__price', inr(p.price * it.qty)));
+      var s = sz(it), info = el('div'); info.appendChild(el('p', 'ci__name', p.name)); info.appendChild(el('p', 'ci__price', inr(unit(p, s) * it.qty) + ' \u00b7 ' + packOf(p, s)));
+      if (p.price500) {
+        var sw = el('div', 'sizes sizes--sm'); sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', 'Size of ' + p.name);
+        [['', packOf(p, '')], ['500', '500 g']].forEach(function (o) {
+          var b = el('button', null, o[1]); b.type = 'button'; b.dataset.act = 'size'; b.dataset.id = it.id; b.dataset.size = s; b.dataset.to = o[0];
+          b.setAttribute('aria-pressed', String(s === o[0])); sw.appendChild(b);
+        });
+        info.appendChild(sw);
+      }
       var row = el('div', 'ci__row'), q = el('div', 'qty');
       var dec = el('button', null, '\u2212'), out = el('output', null, it.qty), inc = el('button', null, '+');
-      dec.type = inc.type = 'button'; dec.dataset.act = 'dec'; inc.dataset.act = 'inc'; dec.dataset.id = inc.dataset.id = it.id;
+      dec.type = inc.type = 'button'; dec.dataset.act = 'dec'; inc.dataset.act = 'inc'; dec.dataset.id = inc.dataset.id = it.id; dec.dataset.size = inc.dataset.size = s;
       dec.setAttribute('aria-label', 'One less ' + p.name); inc.setAttribute('aria-label', 'One more ' + p.name);
       q.appendChild(dec); q.appendChild(out); q.appendChild(inc); row.appendChild(q); info.appendChild(row);
-      var rm = el('button', 'ci__rm'); rm.type = 'button'; rm.dataset.act = 'remove'; rm.dataset.id = it.id;
+      var rm = el('button', 'ci__rm'); rm.type = 'button'; rm.dataset.act = 'remove'; rm.dataset.id = it.id; rm.dataset.size = s;
       rm.setAttribute('aria-label', 'Remove ' + p.name); rm.innerHTML = TRASH;
       li.appendChild(pic); li.appendChild(info); li.appendChild(rm); list.appendChild(li);
     });
     moreList.textContent = '';
-    var others = CATALOG.filter(function (p) { return !find(p.id) && !p.soldOut; });
+    var others = CATALOG.filter(function (p) { return !cart.some(function (i) { return i.id === p.id; }) && !p.soldOut; });
     others.forEach(function (p) {
       var li = el('li'), pic = el('div'); pic.appendChild(jar(p.id));
       var add = el('button', null, '+ Add'); add.type = 'button'; add.dataset.act = 'add'; add.dataset.id = p.id;
@@ -184,11 +225,13 @@
     go.setAttribute('aria-disabled', cart.length ? 'false' : 'true');
     if (cart.length) go.removeAttribute('tabindex'); else go.setAttribute('tabindex', '-1');
   }
-  function add(id) {
-    var it = find(id), p = product(id); if (!p || p.soldOut) return;
-    if (it) it.qty++; else cart.push({ id: id, name: p.name, qty: 1 });
+  function add(id, size) {
+    var p = product(id); if (!p || p.soldOut) return;
+    size = size === '500' && p.price500 ? '500' : '';
+    var it = find(id, size);
+    if (it) it.qty++; else { it = { id: id, name: p.name, qty: 1 }; if (size) it.size = size; cart.push(it); }
     save(); render();
-    if (window.mkTrack) window.mkTrack('AddToCart', { content_ids: [id], content_name: p.name, content_type: 'product', value: p.price, currency: 'INR' });
+    if (window.mkTrack) window.mkTrack('AddToCart', { content_ids: [id], content_name: p.name, content_type: 'product', value: unit(p, size), currency: 'INR' });
     counts.forEach(function (c) { c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); });
   }
   function open() {
@@ -222,26 +265,33 @@
   });
   drawer.querySelector('.drawer__body').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-act]'); if (!b) return;
-    var id = b.dataset.id, act = b.dataset.act;
+    var id = b.dataset.id, act = b.dataset.act, size = b.dataset.size || '';
     if (act === 'add') { add(id); var nb = list.querySelector('button[data-act="inc"][data-id="' + id + '"]'); (nb || closeBtn).focus(); return; }
-    var it = find(id); if (!it) return;
-    if (act === 'inc') it.qty++; else if (act === 'dec') it.qty--;
+    var it = find(id, size); if (!it) return;
+    if (act === 'size') {
+      var to = b.dataset.to || ''; if (to === size) return;
+      var other = find(id, to);
+      if (other) { other.qty += it.qty; cart = cart.filter(function (x) { return x !== it; }); }
+      else if (to) it.size = to; else delete it.size;
+      size = to;
+    }
+    else if (act === 'inc') it.qty++; else if (act === 'dec') it.qty--;
     if (act === 'remove' || it.qty < 1) cart = cart.filter(function (x) { return x !== it; });
     save(); render();
-    var again = list.querySelector('button[data-act="' + act + '"][data-id="' + id + '"]');
+    var again = list.querySelector('button[data-act="' + act + '"][data-id="' + id + '"][data-size="' + size + '"]');
     (again || list.querySelector('button') || drawer.querySelector('.more button') || closeBtn).focus();
   });
   /* one listener for every Add button, including cards added from the admin */
   document.addEventListener('click', function (e) {
     var btn = e.target.closest('[data-add]'); if (!btn || btn.disabled) return;
-    add(btn.dataset.add);
+    add(btn.dataset.add, btn.dataset.size);
     btn.classList.add('is-added'); btn.textContent = 'Added \u2713';
     clearTimeout(btn._t); btn._t = setTimeout(function () { btn.classList.remove('is-added'); btn.textContent = '+ Add to cart'; }, 1600);
   });
   /* keep tabs in step if the cart changes in another tab */
   window.addEventListener('storage', function (e) {
     if (e.key !== KEY) return;
-    try { cart = (JSON.parse(e.newValue) || []).filter(function (i) { return i && product(i.id) && i.qty > 0; }); } catch (err) { cart = []; }
+    try { cart = (JSON.parse(e.newValue) || []).filter(okItem); } catch (err) { cart = []; }
     render();
   });
   render();

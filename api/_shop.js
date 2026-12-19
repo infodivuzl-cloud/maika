@@ -24,7 +24,7 @@ const TEXT = ['name', 'pack', 'category', 'ing', 'desc', 'image'];
 const jarImage = id => '/images/jar-' + id + '.webp';
 async function loadProducts(s) {
   const out = {};
-  const base = (id, sort) => ({ id, sort, active: true, soldOut: false, stock: null, mrp: null, bestseller: false, category: 'classic', ing: '', desc: '', image: '' });
+  const base = (id, sort) => ({ id, sort, active: true, soldOut: false, stock: null, mrp: null, price500: null, bestseller: false, category: 'classic', ing: '', desc: '', image: '' });
   Object.keys(PRODUCTS).forEach((id, i) => { out[id] = Object.assign(base(id, i + 1), PRODUCTS[id], { image: jarImage(id) }); });
   if (s) (await s.list('products')).forEach(p => {
     if (!p || !p.id) return;
@@ -46,6 +46,7 @@ async function loadProducts(s) {
 }
 const publicProduct = p => ({
   name: p.name, pack: p.pack, price: p.price, mrp: Number(p.mrp) > Number(p.price) ? Number(p.mrp) : null,
+  price500: Number(p.price500) > 0 ? Number(p.price500) : null,
   category: p.category, ing: p.ing || '', desc: p.desc || '', image: p.image, bestseller: Boolean(p.bestseller),
   available: p.available, left: p.stock != null && p.stock > 0 && p.stock <= 5 ? p.stock : null,
 });
@@ -103,18 +104,24 @@ async function applyCoupon(s, rawCode, phone, subtotal) {
 }
 
 // ---------- pricing ----------
+// Sizes: every product comes in its normal pack (250 g); it also comes in 500 g once a 500 g price is set in the admin.
+const BIG = '500', BIG_LABEL = '500 g';
 function priceItems(items, products, del, coupon) {
   if (!Array.isArray(items) || items.length === 0) throw bad('Your cart is empty.');
-  const lines = [], seen = {};
+  const lines = [], seen = {}, jars = {};
   for (const it of items) {
-    const p = products[it && it.id], qty = Number(it && it.qty);
+    const p = products[it && it.id], qty = Number(it && it.qty), big = it && String(it.size) === BIG;
     if (!p || !p.active) throw bad('A product in your cart is no longer available.');
-    if (seen[it.id]) throw bad('Please check your cart and try again.');
-    seen[it.id] = 1;
+    if (big && !(Number(p.price500) > 0)) throw bad(p.name + ' is not available in ' + BIG_LABEL + ' right now. Please choose another size.');
+    const key = it.id + (big ? ':' + BIG : '');
+    if (seen[key]) throw bad('Please check your cart and try again.');
+    seen[key] = 1;
     if (!Number.isInteger(qty) || qty < 1 || qty > MAX_QTY) throw bad('Please choose between 1 and ' + MAX_QTY + ' of each product.');
     if (!p.available) throw bad(p.name + ' is sold out right now. Please remove it from your cart.');
-    if (p.stock != null && qty > p.stock) throw bad('Only ' + p.stock + ' ' + p.name + ' left. Please lower the quantity.');
-    lines.push({ id: it.id, name: p.name, pack: p.pack, qty, unit: p.price, total: p.price * qty });
+    jars[it.id] = (jars[it.id] || 0) + qty;  // stock counts jars of any size
+    if (p.stock != null && jars[it.id] > p.stock) throw bad('Only ' + p.stock + ' ' + p.name + ' left. Please lower the quantity.');
+    const unit = big ? Number(p.price500) : p.price;
+    lines.push(Object.assign({ id: it.id, name: p.name, pack: big ? BIG_LABEL : p.pack, qty, unit, total: unit * qty }, big ? { size: BIG } : {}));
   }
   const subtotal = lines.reduce((t, l) => t + l.total, 0);
   const discount = coupon ? Math.min(coupon.discount || 0, subtotal) : 0;

@@ -286,7 +286,7 @@ module.exports = async (req, res) => {
       const p = all[id] || {}, v = k => (k in body ? body[k] : p[k]);  // a field left out keeps its current value
       const next = {
         name: shop.clip(v('name'), 60), pack: shop.clip(v('pack'), 30) || '250 g',
-        price: num(v('price'), 1, 100000), mrp: num(v('mrp'), 1, 100000), stock: num(v('stock'), 0, 100000),
+        price: num(v('price'), 1, 100000), mrp: num(v('mrp'), 1, 100000), price500: num(v('price500'), 1, 100000), stock: num(v('stock'), 0, 100000),
         category: CATEGORIES.includes(v('category')) ? v('category') : 'classic',
         ing: shop.clip(v('ing'), 120), desc: shop.clip(v('desc'), 500), image: cleanImage(v('image')) || p.image || '',
         bestseller: v('bestseller') === true, active: v('active') !== false, soldOut: v('soldOut') === true,

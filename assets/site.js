@@ -4,6 +4,9 @@
   // Before 1 January 2027 the site says "Orders open 1 January 2027". From that date, swap those lines for their data-after text.
   if (Date.now() >= Date.parse('2027-01-01T00:00:00+05:30')) {
     document.querySelectorAll('[data-after]').forEach(function (el) { el.textContent = el.getAttribute('data-after'); });
+    // search engines read these too: products are in stock now, not pre-order
+    document.querySelectorAll('script[type="application/ld+json"]').forEach(function (j) { j.textContent = j.textContent.split('schema.org/PreOrder').join('schema.org/InStock'); });
+    document.querySelectorAll('meta[name="description"], meta[property="og:description"], meta[name="twitter:description"]').forEach(function (m) { m.content = m.content.replace(' Orders open 1 January 2027.', ' Order now for delivery on the date you pick.'); });
   }
   var body = document.body;
 

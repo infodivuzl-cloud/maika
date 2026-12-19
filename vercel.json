@@ -14,6 +14,28 @@
   ],
   "redirects": [
     {
+      "source": "/admin",
+      "has": [
+        {
+          "type": "host",
+          "value": "maika.food"
+        }
+      ],
+      "destination": "https://panel.maika.food/",
+      "permanent": false
+    },
+    {
+      "source": "/admin",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.maika.food"
+        }
+      ],
+      "destination": "https://panel.maika.food/",
+      "permanent": false
+    },
+    {
       "source": "/:path((?!api/|assets/|fonts/|images/|admin|favicon|apple-touch-icon).+)",
       "has": [
         {

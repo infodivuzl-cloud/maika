@@ -11,5 +11,46 @@
       "source": "/meta-catalog.csv",
       "destination": "/api/meta-catalog"
     }
+  ],
+  "redirects": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "panel.maika.food"
+        }
+      ],
+      "destination": "/admin",
+      "permanent": false
+    },
+    {
+      "source": "/:path((?!api/|assets/|fonts/|images/|admin|favicon|apple-touch-icon).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "panel.maika.food"
+        }
+      ],
+      "destination": "https://www.maika.food/:path",
+      "permanent": false
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "panel.maika.food"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    }
   ]
 }

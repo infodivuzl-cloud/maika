@@ -1,5 +1,5 @@
-// The ONE place for prices. The website shows these and the server charges these.
-// Change a price here, publish, and both the product cards and the checkout update.
+// Starting prices and delivery rule. Once the database is set up, prices, stock and delivery
+// are changed in the admin (maika.food/admin) and those win over the values here.
 const PRODUCTS = {
   'pinni': {name: 'Pinni', pack: '250 g', price: 349},
   'panjiri': {name: 'Panjiri', pack: '250 g', price: 329},
@@ -13,20 +13,4 @@ const DELIVERY = { fee: 79, freeFrom: 999 };
 
 const MAX_QTY = 20;
 
-// Works out the order from the customer's cart, using only the prices above.
-function priceCart(items) {
-  if (!Array.isArray(items) || items.length === 0) throw new Error('Your cart is empty.');
-  const lines = [];
-  for (const it of items) {
-    const p = PRODUCTS[it && it.id];
-    const qty = Number(it && it.qty);
-    if (!p) throw new Error('A product in your cart is no longer available.');
-    if (!Number.isInteger(qty) || qty < 1 || qty > MAX_QTY) throw new Error('Please choose between 1 and ' + MAX_QTY + ' of each product.');
-    lines.push({ id: it.id, name: p.name, pack: p.pack, qty, unit: p.price, total: p.price * qty });
-  }
-  const subtotal = lines.reduce((t, l) => t + l.total, 0);
-  const delivery = subtotal >= DELIVERY.freeFrom ? 0 : DELIVERY.fee;
-  return { lines, subtotal, delivery, total: subtotal + delivery };
-}
-
-module.exports = { PRODUCTS, DELIVERY, MAX_QTY, priceCart };
+module.exports = { PRODUCTS, DELIVERY, MAX_QTY };

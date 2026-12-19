@@ -48,7 +48,10 @@
   fetch('/api/catalog', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (c) {
     if (!c) return;
     CATALOG.forEach(function (p) {
-      var live = c.products && c.products[p.id]; if (!live) return;
+      var live = c.products && c.products[p.id];
+      if (c.products) p.soldOut = !live || live.available === false;
+      if (p.soldOut) document.querySelectorAll('[data-add="' + p.id + '"]').forEach(function (b) { b.disabled = true; b.textContent = 'Sold out'; b.classList.add('is-soldout'); });
+      if (!live) return;
       p.price = live.price;
       document.querySelectorAll('[data-price="' + p.id + '"]').forEach(function (e) { e.textContent = inr(live.price); });
       document.querySelectorAll('[data-pack="' + p.id + '"]').forEach(function (e) { e.textContent = live.pack; });
@@ -97,7 +100,7 @@
       li.appendChild(pic); li.appendChild(info); li.appendChild(rm); list.appendChild(li);
     });
     moreList.textContent = '';
-    var others = CATALOG.filter(function (p) { return !find(p.id); });
+    var others = CATALOG.filter(function (p) { return !find(p.id) && !p.soldOut; });
     others.forEach(function (p) {
       var li = el('li'), pic = el('div'); pic.appendChild(jar(p.id));
       var add = el('button', null, '+ Add'); add.type = 'button'; add.dataset.act = 'add'; add.dataset.id = p.id;
@@ -109,7 +112,7 @@
     if (cart.length) go.removeAttribute('tabindex'); else go.setAttribute('tabindex', '-1');
   }
   function add(id) {
-    var it = find(id), p = product(id); if (!p) return;
+    var it = find(id), p = product(id); if (!p || p.soldOut) return;
     if (it) it.qty++; else cart.push({ id: id, name: p.name, qty: 1 });
     save(); render();
     if (window.mkTrack) window.mkTrack('AddToCart', { content_ids: [id], content_name: p.name, content_type: 'product', value: p.price, currency: 'INR' });

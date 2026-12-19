@@ -174,6 +174,21 @@
   .co-qty button:hover, .co-remove:hover { background: #F6DDB4; }
   a { color: inherit; }
   .co-help a, .co-empty a, .co-done a:not(.co-submit) { color: #C5120E; }
+
+  /* Discount code */
+  .co-code { padding: 12px 16px 0; border-top: 2px solid var(--line); }
+  .co-code[hidden] { display: none; }
+  .co-code label { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #C5120E; }
+  .co-code__row { display: flex; gap: 8px; }
+  .co-code input { flex: 1; min-width: 0; height: 40px; padding: 0 10px; border: 2px solid var(--line); background: #fff; color: #1E1210; font: inherit; font-size: 15px; text-transform: uppercase; }
+  .co-code button { padding: 0 14px; border: 2px solid #1E1210; background: #fff; color: #1E1210; font: inherit; font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
+  .co-code button:hover { background: #F6DDB4; }
+  .co-code p { margin: 6px 0 0; font-size: 13px; font-weight: 600; }
+  .co-code p:empty { display: none; }
+  .co-code p.ok { color: #1F6B45; }
+  .co-totals .co-disc[hidden] { display: none; }
+  .co-item .co-sold { color: #C5120E; font-weight: 700; }
+  .co-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 </style>
 </head>
 <body>
@@ -231,6 +246,7 @@
         </div>
       </section>
 
+      <div class="co-hp" aria-hidden="true"><label for="co-website">Leave this empty</label><input id="co-website" name="website" tabindex="-1" autocomplete="off"></div>
       <section class="co-box" aria-labelledby="co-when">
         <h2 class="sr" id="co-when">Delivery and payment</h2>
         <div class="co-delivery">
@@ -256,7 +272,7 @@
             <option value="cod">Cash on delivery</option>
           </select>
         </div>
-        <button type="submit" class="co-submit" id="co-submit">Place order on WhatsApp</button>
+        <button type="submit" class="co-submit" id="co-submit">Place order</button>
         <p class="co-secure" id="co-secure" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Secure payment by Razorpay: UPI, cards, net banking and wallets</p>
         <p class="co-help" id="co-help">Orders open Jan&nbsp;1. We&rsquo;ll confirm your order and delivery on WhatsApp. See our <a href="/terms">Terms</a>, <a href="/refunds">Refund policy</a>, <a href="/shipping">Shipping policy</a> <a href="/privacy">Privacy Policy</a> and <a href="/cookies">Cookie Policy</a>.</p>
         <p class="co-status" id="co-status" role="status" aria-live="polite"></p>
@@ -266,13 +282,9 @@
     <section class="co-box co-done" id="co-done" hidden tabindex="-1" aria-labelledby="co-done-title">
       <h2 id="co-done-title">Payment received. Thank you!</h2>
       <p id="co-done-text">Your order is confirmed. Maa will start on it in the next batch.</p>
-      <dl class="co-done__ids">
-        <dt>Amount paid</dt><dd id="co-done-amt"></dd>
-        <dt>Order ID</dt><dd id="co-done-order"></dd>
-        <dt>Payment ID</dt><dd id="co-done-pay"></dd>
-      </dl>
+      <dl class="co-done__ids" id="co-done-ids"></dl>
       <a class="co-submit co-done__wa" id="co-done-wa" href="#" target="_blank" rel="noopener">Send my order details on WhatsApp</a>
-      <p class="co-help">Keep your Payment ID for any question about this order. A receipt also comes to your email from Razorpay if you added one.</p>
+      <p class="co-help" id="co-done-help">Keep your Payment ID for any question about this order. A receipt also comes to your email from Razorpay if you added one.</p>
       <a class="co-done__home" href="/">&larr; Back to Maika</a>
     </section>
 
@@ -280,8 +292,14 @@
       <h2 class="sr" id="co-summary-title">Your order</h2>
       <p class="co-empty" id="co-empty" hidden>Your cart is empty. <a href="/products">Pick something homemade</a>.</p>
       <ul class="co-items" id="co-items"></ul>
+      <div class="co-code" id="co-code" hidden>
+        <label for="co-code-in">Discount code</label>
+        <div class="co-code__row"><input id="co-code-in" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30"><button type="button" id="co-code-btn">Apply</button></div>
+        <p id="co-code-msg" role="status" aria-live="polite"></p>
+      </div>
       <dl class="co-totals">
         <dt>Subtotal:</dt><dd id="co-subtotal">On confirmation</dd>
+        <dt class="co-disc" id="co-disc-dt" hidden>Discount:</dt><dd class="co-disc" id="co-disc" hidden></dd>
         <dt>Delivery:</dt><dd id="co-delivery-fee">On confirmation</dd>
         <dt class="co-total">Total:</dt><dd class="co-total" id="co-total">On confirmation</dd>
       </dl>
@@ -292,7 +310,7 @@
 
 <script>
 (function () {
-  /* Product details for the summary. Prices are replaced by /api/catalog (api/_catalog.js is the one place to change them). */
+  /* Product details for the summary. Prices, stock and dates are replaced by /api/catalog (set in the admin). */
   var PRODUCTS = {
     'pinni': { name: 'Pinni', desc: 'Punjabi pinni, slow-roasted the homemade way.', pack: '250 g', price: 349 },
     'panjiri': { name: 'Panjiri', desc: 'Homestyle winter panjiri.', pack: '250 g', price: 329 },
@@ -301,8 +319,9 @@
     'chikki': { name: 'Chikki', desc: 'Crunchy gur chikki.', pack: '250 g', price: 249 }
   };
   var DELIVERY = { fee: 79, freeFrom: 999 }, PAY = { enabled: false, keyId: '' };
+  var DATES = { first: '2027-01-01', chipDays: 5, closed: [], full: [] };
+  var COUPON = null;
   var WHATSAPP = '919220660377', CART_KEY = 'maika-cart', NOTE_KEY = 'maika-note';
-  var ORDERS_OPEN = new Date(2027, 0, 1);
 
   function read(key, fallback) { try { var v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; } catch (e) { return fallback; } }
   function write(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
@@ -314,6 +333,7 @@
   var submit = document.getElementById('co-submit');
   function rupees(n) { return '₹' + n.toLocaleString('en-IN'); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function soldOut() { return cart.filter(function (i) { return PRODUCTS[i.id].available === false; }); }
 
   function render() {
     list.textContent = '';
@@ -321,7 +341,9 @@
       var p = PRODUCTS[it.id], li = el('li', 'co-item');
       var pic = el('div', 'co-item__img'), img = el('img');
       img.src = 'images/jar-' + it.id + '.webp'; img.alt = ''; img.loading = 'lazy'; pic.appendChild(img);
-      var info = el('div'); info.appendChild(el('h3', null, p.name)); info.appendChild(el('p', null, p.pack + ' · ' + rupees(p.price) + ' each'));
+      var info = el('div'); info.appendChild(el('h3', null, p.name));
+      if (p.available === false) info.appendChild(el('p', 'co-sold', 'Sold out. Please remove it.'));
+      else info.appendChild(el('p', null, p.pack + ' · ' + rupees(p.price) + ' each' + (p.left ? ' · only ' + p.left + ' left' : '')));
       var row = el('div', 'co-item__row'), qty = el('div', 'co-qty');
       var dec = el('button', null, '−'), out = el('output', null, it.qty), inc = el('button', null, '+');
       dec.type = inc.type = 'button'; dec.dataset.act = 'dec'; inc.dataset.act = 'inc'; dec.dataset.id = inc.dataset.id = it.id;
@@ -338,6 +360,9 @@
     empty.hidden = cart.length > 0; list.hidden = cart.length === 0;
     var t = totals();
     document.getElementById('co-subtotal').textContent = cart.length ? rupees(t.sub) : rupees(0);
+    var showDisc = Boolean(cart.length && COUPON && (t.disc || COUPON.freeDelivery));
+    document.getElementById('co-disc-dt').hidden = document.getElementById('co-disc').hidden = !showDisc;
+    if (showDisc) { document.getElementById('co-disc-dt').textContent = 'Discount (' + COUPON.code + '):'; document.getElementById('co-disc').textContent = t.disc ? '−' + rupees(t.disc) : 'Free delivery'; }
     document.getElementById('co-delivery-fee').textContent = !cart.length ? '' : (t.del ? rupees(t.del) : 'Free');
     document.getElementById('co-total').textContent = cart.length ? rupees(t.total) : rupees(0);
     submit.disabled = cart.length === 0 || busy;
@@ -345,24 +370,37 @@
   }
   function totals() {
     var sub = cart.reduce(function (s, i) { return s + PRODUCTS[i.id].price * i.qty; }, 0);
-    var del = sub >= DELIVERY.freeFrom ? 0 : DELIVERY.fee;
-    return { sub: sub, del: del, total: sub + del };
+    var disc = COUPON ? Math.min(COUPON.discount || 0, sub) : 0;
+    var del = sub >= DELIVERY.freeFrom || (COUPON && COUPON.freeDelivery) ? 0 : DELIVERY.fee;
+    return { sub: sub, disc: disc, del: del, total: sub - disc + del };
   }
   var busy = false, paySelect = document.getElementById('co-payment');
   function isOnline() { return PAY.enabled && (paySelect.value === 'card' || paySelect.value === 'upi'); }
   function updatePayUi() {
     var online = isOnline(), t = totals();
-    submit.textContent = online ? 'Pay ' + rupees(t.total) + ' securely' : 'Place order on WhatsApp';
+    submit.textContent = online ? 'Pay ' + rupees(t.total) + ' securely' : 'Place order';
     document.getElementById('co-secure').hidden = !online;
   }
   paySelect.addEventListener('change', updatePayUi);
-  /* Live prices and whether online payment is on (set by the RAZORPAY_* keys in Vercel) */
+  function post(url, data) {
+    return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) { var e = new Error(d.error || 'Something went wrong. Please try again.'); e.status = r.status; throw e; } return d; }); });
+  }
+  function items() { return cart.map(function (i) { return { id: i.id, qty: i.qty }; }); }
+
+  /* Live prices, stock, delivery dates and payment options (set in the admin and in Vercel) */
+  var SAVES = false;
   fetch('/api/catalog', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (c) {
     if (!c) return;
-    Object.keys(c.products || {}).forEach(function (id) {
-      if (PRODUCTS[id]) { PRODUCTS[id].price = c.products[id].price; PRODUCTS[id].pack = c.products[id].pack; }
+    Object.keys(PRODUCTS).forEach(function (id) {
+      var live = c.products && c.products[id];
+      if (live) { PRODUCTS[id].price = live.price; PRODUCTS[id].pack = live.pack; PRODUCTS[id].available = live.available !== false; PRODUCTS[id].left = live.left || null; }
+      else if (c.products) PRODUCTS[id].available = false;
     });
     if (c.delivery) DELIVERY = c.delivery;
+    if (c.dates) { DATES = c.dates; buildDates(); }
+    SAVES = Boolean(c.orders && c.orders.saved);
+    document.getElementById('co-code').hidden = !(c.orders && c.orders.coupons);
     PAY = c.payments || PAY;
     if (PAY.enabled && !paySelect.querySelector('option[value="card"]')) {
       [['card', 'Credit / debit card (pay now)'], ['upi', 'UPI (pay now)']].forEach(function (m) {
@@ -378,32 +416,57 @@
     var it = cart.filter(function (x) { return x.id === b.dataset.id; })[0]; if (!it) return;
     if (b.dataset.act === 'inc') it.qty++; else if (b.dataset.act === 'dec') it.qty--;
     if (b.dataset.act === 'remove' || it.qty < 1) cart = cart.filter(function (x) { return x !== it; });
-    write(CART_KEY, cart); render();
+    write(CART_KEY, cart); render(); recheckCoupon();
     var again = list.querySelector('button[data-act="' + b.dataset.act + '"][data-id="' + b.dataset.id + '"]');
     if (again) again.focus(); else if (list.querySelector('button')) list.querySelector('button').focus();
   });
 
-  /* Delivery date chips: the next five days from when orders open */
+  /* Discount code: checked on the server against the cart */
+  var codeIn = document.getElementById('co-code-in'), codeMsg = document.getElementById('co-code-msg'), recheckT;
+  function applyCode(quiet) {
+    var code = codeIn.value.trim().toUpperCase();
+    if (!code) { COUPON = null; codeMsg.textContent = ''; render(); return; }
+    if (!cart.length) return;
+    if (!quiet) { codeMsg.className = ''; codeMsg.textContent = 'Checking…'; }
+    post('/api/order?action=coupon', { code: code, items: items(), phone: document.getElementById('co-phone').value.trim() }).then(function (d) {
+      COUPON = d.coupon; codeMsg.className = 'ok'; codeMsg.textContent = d.coupon.code + ' applied: ' + d.coupon.label + (d.coupon.discount ? ' (−' + rupees(d.coupon.discount) + ')' : '');
+      render();
+    }).catch(function (err) { COUPON = null; codeMsg.className = ''; codeMsg.textContent = err.message; render(); });
+  }
+  function recheckCoupon() { if (!COUPON && !codeIn.value.trim()) return; clearTimeout(recheckT); recheckT = setTimeout(function () { applyCode(true); }, 400); }
+  document.getElementById('co-code-btn').addEventListener('click', function () { applyCode(false); });
+  codeIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); applyCode(false); } });
+
+  /* Delivery date chips: the next open days (closed and fully booked days are skipped) */
   var dates = document.getElementById('co-dates'), DAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  var today = new Date(); today.setHours(0, 0, 0, 0);
-  var tomorrow = new Date(today); tomorrow.setDate(tomorrow.getDate() + 1);
-  var first = tomorrow > ORDERS_OPEN ? tomorrow : new Date(ORDERS_OPEN);
+  var other = document.getElementById('co-other-date'), otherBtn = document.getElementById('co-other-btn');
   function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function fromIso(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
   function nice(d) { return DAY[d.getDay()] + ', ' + d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear(); }
-  for (var k = 0; k < 5; k++) {
-    var d = new Date(first); d.setDate(first.getDate() + k);
-    var diff = Math.round((d - today) / 864e5);
-    var top = diff === 1 ? 'Tomorrow' : DAY[d.getDay()];
-    var wrap = el('div', 'co-chip'), input = el('input'), lab = el('label');
-    input.type = 'radio'; input.name = 'date'; input.id = 'co-date-' + k; input.value = nice(d); if (k === 0) input.checked = true;
-    lab.htmlFor = input.id; lab.appendChild(el('small', null, top));
-    lab.appendChild(el('strong', null, String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0')));
-    lab.setAttribute('aria-label', nice(d));
-    wrap.appendChild(input); wrap.appendChild(lab); dates.appendChild(wrap);
+  function blocked(s) { return (DATES.closed || []).indexOf(s) >= 0 || (DATES.full || []).indexOf(s) >= 0; }
+  function buildDates() {
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    var tomorrow = new Date(today); tomorrow.setDate(tomorrow.getDate() + 1);
+    var first = DATES.first ? fromIso(DATES.first) : tomorrow; if (first < tomorrow && !DATES.first) first = tomorrow;
+    var picked = dates.querySelector('input:checked'), keep = picked ? picked.value : '';
+    dates.textContent = '';
+    var d = new Date(first), shown = 0;
+    for (var k = 0; shown < (DATES.chipDays || 5) && k < 60; k++, d.setDate(d.getDate() + 1)) {
+      var s = iso(d); if (blocked(s)) continue;
+      var diff = Math.round((d - today) / 864e5);
+      var wrap = el('div', 'co-chip'), input = el('input'), lab = el('label');
+      input.type = 'radio'; input.name = 'date'; input.id = 'co-date-' + shown; input.value = s;
+      lab.htmlFor = input.id; lab.appendChild(el('small', null, diff === 1 ? 'Tomorrow' : DAY[d.getDay()]));
+      lab.appendChild(el('strong', null, String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0')));
+      lab.setAttribute('aria-label', nice(d));
+      wrap.appendChild(input); wrap.appendChild(lab); dates.appendChild(wrap); shown++;
+    }
+    var again = keep && dates.querySelector('input[value="' + keep + '"]');
+    if (again) again.checked = true; else if (!other.value && dates.querySelector('input')) dates.querySelector('input').checked = true;
+    other.min = iso(first);
   }
-  var otherBtn = document.getElementById('co-other-btn'), other = document.getElementById('co-other-date');
-  other.min = iso(first);
+  buildDates();
   otherBtn.addEventListener('click', function () {
     var open = other.hidden; other.hidden = !open; otherBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
     if (open) other.focus();
@@ -418,41 +481,67 @@
   var saved = read(NOTE_KEY, '');
   if (saved) { note.value = saved; save.checked = true; }
 
-  /* Place order: check the form, then open WhatsApp with the whole order */
+  /* Place order: check the form, save the order, then show the confirmation (with a WhatsApp button) */
   var form = document.getElementById('co-form'), status = document.getElementById('co-status');
   form.addEventListener('submit', function (e) {
     e.preventDefault();
+    if (busy) return;
     if (!cart.length) { status.textContent = 'Your cart is empty.'; return; }
+    if (soldOut().length) { status.textContent = soldOut().map(function (i) { return PRODUCTS[i.id].name; }).join(', ') + ' is sold out. Please remove it from your cart.'; return; }
     if (!form.reportValidity()) { status.textContent = 'Please fill in the highlighted fields.'; return; }
     var v = function (id) { return document.getElementById(id).value.trim(); };
     var picked = dates.querySelector('input:checked');
-    var when = picked ? picked.value : (other.value ? nice(new Date(other.value + 'T00:00')) : 'Any day');
+    var dateIso = picked ? picked.value : other.value;
+    if (!dateIso) { status.textContent = 'Please choose a delivery date.'; return; }
+    if (blocked(dateIso)) { status.textContent = 'We can\u2019t deliver on that day. Please choose another date.'; return; }
+    var when = nice(fromIso(dateIso));
     var addr = [v('co-house'), v('co-floor') && 'Floor ' + v('co-floor'), v('co-flat') && 'Flat ' + v('co-flat'), v('co-street'),
                 (v('co-city') === 'other' ? 'Other city' : v('co-city')) + ' ' + v('co-pin')].filter(Boolean).join(', ');
-    var lines = ["Hi Maika, I'd like to place an order:", ''];
-    cart.forEach(function (i) { lines.push('• ' + i.qty + ' × ' + PRODUCTS[i.id].name); });
-    lines.push('', 'Name: ' + v('co-name') + ' ' + v('co-surname'), 'Phone: +91 ' + v('co-phone'));
-    if (v('co-email')) lines.push('Email: ' + v('co-email'));
-    var t = totals();
-    lines.push('Address: ' + addr, 'Delivery: ' + when + ', ' + v('co-time'));
-    lines.push('Total: ' + rupees(t.total) + (t.del ? ' (incl. ' + rupees(t.del) + ' delivery)' : ' (free delivery)'));
-    if (v('co-note')) lines.push('Note: ' + v('co-note'));
     if (save.checked) write(NOTE_KEY, v('co-note')); else { try { localStorage.removeItem(NOTE_KEY); } catch (err) {} }
-
-    if (!isOnline()) {
-      lines.push('Payment: ' + paySelect.options[paySelect.selectedIndex].text);
-      status.textContent = 'Opening WhatsApp. Press send there to place your order.';
-      if (window.mkTrack) window.mkTrack('Lead', { content_ids: cart.map(function (i) { return i.id; }), value: t.total, currency: 'INR' });
-      window.open('https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(lines.join('\n')), '_blank', 'noopener');
-      return;
-    }
-    payOnline({
+    var customer = {
       name: v('co-name') + ' ' + v('co-surname'), phone: v('co-phone'), email: v('co-email'),
-      address: addr, delivery: when + ', ' + v('co-time'), note: v('co-note'), method: paySelect.value
-    }, lines);
+      city: v('co-city'), pin: v('co-pin'), street: v('co-street'), house: v('co-house'), floor: v('co-floor'), flat: v('co-flat'),
+      note: v('co-note'), address: addr, delivery: when + ', ' + v('co-time'), method: paySelect.value
+    };
+    var order = { items: items(), customer: customer, deliveryDate: dateIso, deliveryTime: v('co-time'), coupon: COUPON ? COUPON.code : '', website: v('co-website') };
+    function message(number, extra) {
+      var t = totals(), lines = ["Hi Maika, I'd like to place an order:", ''];
+      if (number) lines.splice(1, 0, 'Order number: ' + number);
+      cart.forEach(function (i) { lines.push('• ' + i.qty + ' × ' + PRODUCTS[i.id].name); });
+      lines.push('', 'Name: ' + customer.name, 'Phone: +91 ' + customer.phone);
+      if (customer.email) lines.push('Email: ' + customer.email);
+      lines.push('Address: ' + addr, 'Delivery: ' + when + ', ' + v('co-time'));
+      if (t.disc || (COUPON && COUPON.freeDelivery)) lines.push('Code: ' + COUPON.code + (t.disc ? ' (−' + rupees(t.disc) + ')' : ' (free delivery)'));
+      lines.push('Total: ' + rupees(t.total) + (t.del ? ' (incl. ' + rupees(t.del) + ' delivery)' : ' (free delivery)'));
+      if (customer.note) lines.push('Note: ' + customer.note);
+      if (extra) lines.push(extra);
+      return lines.join('\n');
+    }
+    if (isOnline()) { payOnline(order, message); return; }
+
+    setBusy(true); status.textContent = 'Placing your order…';
+    var t = totals();
+    var whatsappOnly = function () {
+      showDone({ title: 'One last step', text: 'Press the button below to send your order to us on WhatsApp. Your order is placed once we receive it.',
+        ids: [['Total', rupees(t.total) + ', cash on delivery'], ['Delivery', when]], wa: message('', 'Payment: Cash on delivery'), waLabel: 'Send my order on WhatsApp',
+        help: 'We\u2019ll reply on WhatsApp to confirm your order and delivery.' });
+    };
+    if (!SAVES) { if (window.mkTrack) window.mkTrack('Lead', { content_ids: cart.map(function (i) { return i.id; }), value: t.total, currency: 'INR' }); whatsappOnly(); return; }
+    post('/api/order?action=place', order).then(function (d) {
+      if (window.mkTrack) window.mkTrack('Lead', { content_ids: cart.map(function (i) { return i.id; }), value: d.total || t.total, currency: 'INR' });
+      if (!d.saved) return whatsappOnly();
+      showDone({ title: 'Order placed. Thank you!', text: 'We\u2019ll confirm your order on WhatsApp before delivery. Pay in cash when it arrives.',
+        ids: [['Order number', d.number], ['To pay on delivery', rupees(d.total)], ['Delivery', when + ', ' + v('co-time')]],
+        wa: message(d.number, 'Payment: Cash on delivery'), waLabel: 'Message us on WhatsApp (optional)',
+        help: 'Keep your order number for any question.' + (customer.email ? ' We\u2019ve emailed you the details too.' : '') });
+    }).catch(function (err) {
+      setBusy(false);
+      if (err.status === 400) { status.textContent = err.message; return; }
+      whatsappOnly();
+    });
   });
 
-  /* Online payment with Razorpay: the server prices the cart, opens the order, then checks the payment signature */
+  /* Online payment with Razorpay: the server checks and prices the order, opens it, then checks the payment signature */
   function loadCheckout() {
     return new Promise(function (ok, fail) {
       if (window.Razorpay) return ok();
@@ -461,28 +550,24 @@
       document.head.appendChild(sc);
     });
   }
-  function post(url, data) {
-    return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw new Error(d.error || 'Something went wrong. Please try again.'); return d; }); });
-  }
   function setBusy(b) { busy = b; submit.disabled = b || cart.length === 0; }
-  function payOnline(customer, lines) {
+  function payOnline(order, message) {
+    var customer = order.customer;
     setBusy(true); status.textContent = 'Starting secure payment…';
-    var items = cart.map(function (i) { return { id: i.id, qty: i.qty }; });
-    post('/api/create-order', { items: items, customer: customer }).then(function (o) {
+    post('/api/create-order', order).then(function (o) {
       return loadCheckout().then(function () { return o; });
     }).then(function (o) {
       status.textContent = '';
       var rzp = new window.Razorpay({
         key: o.keyId, order_id: o.orderId, amount: o.amount, currency: o.currency,
-        name: 'Maika', description: 'Homemade winter laddoos & spreads',
+        name: 'Maika', description: o.number ? 'Order ' + o.number : 'Homemade winter laddoos & spreads',
         image: location.origin + '/apple-touch-icon.png',
         prefill: { name: customer.name, email: customer.email, contact: '+91' + customer.phone, method: customer.method },
         config: { display: { blocks: { chosen: { name: customer.method === 'upi' ? 'Pay by UPI' : 'Pay by card', instruments: [{ method: customer.method }] } }, sequence: ['block.chosen'], preferences: { show_default_blocks: false } } },
         theme: { color: '#C5120E' },
         handler: function (resp) {
           status.textContent = 'Confirming your payment…';
-          post('/api/verify-payment', resp).then(function () { done(o, resp, lines); })
+          post('/api/verify-payment', resp).then(function (v) { paid(o, resp, v.number || o.number, message); })
             .catch(function (err) { setBusy(false); status.textContent = err.message + ' Payment ID: ' + resp.razorpay_payment_id; });
         },
         modal: { ondismiss: function () { setBusy(false); if (!status.textContent) status.textContent = 'Payment window closed. Nothing was charged.'; } }
@@ -493,18 +578,29 @@
       rzp.open();
     }).catch(function (err) { setBusy(false); status.textContent = err.message; });
   }
-  function done(o, resp, lines) {
-    var paid = o.amount / 100;
-    if (window.mkTrack) window.mkTrack('Purchase', { content_ids: cart.map(function (i) { return i.id; }), content_type: 'product', num_items: cart.reduce(function (n, i) { return n + i.qty; }, 0), value: paid, currency: 'INR' }, { eventID: resp.razorpay_payment_id });
-    lines.push('Payment: PAID ONLINE ' + rupees(paid) + ', Razorpay payment ' + resp.razorpay_payment_id + ' (order ' + resp.razorpay_order_id + ')');
-    document.getElementById('co-done-amt').textContent = rupees(paid);
-    document.getElementById('co-done-order').textContent = resp.razorpay_order_id;
-    document.getElementById('co-done-pay').textContent = resp.razorpay_payment_id;
-    document.getElementById('co-done-wa').href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(lines.join('\n'));
+  function paid(o, resp, number, message) {
+    var amt = o.amount / 100;
+    if (window.mkTrack) window.mkTrack('Purchase', { content_ids: cart.map(function (i) { return i.id; }), content_type: 'product', num_items: cart.reduce(function (n, i) { return n + i.qty; }, 0), value: amt, currency: 'INR' }, { eventID: resp.razorpay_payment_id });
+    var ids = [['Amount paid', rupees(amt)]];
+    if (number) ids.push(['Order number', number]);
+    ids.push(['Payment ID', resp.razorpay_payment_id]);
+    showDone({ title: 'Payment received. Thank you!', text: 'Your order is confirmed. Maa will start on it in the next batch.', ids: ids,
+      wa: message(number, 'Payment: PAID ONLINE ' + rupees(amt) + ', Razorpay payment ' + resp.razorpay_payment_id + ' (order ' + resp.razorpay_order_id + ')'),
+      waLabel: 'Send my order details on WhatsApp',
+      help: 'Keep your Payment ID for any question about this order. A receipt also comes to your email from Razorpay if you added one.' });
+  }
+  function showDone(x) {
+    document.getElementById('co-done-title').textContent = x.title;
+    document.getElementById('co-done-text').textContent = x.text;
+    var dl = document.getElementById('co-done-ids'); dl.textContent = '';
+    x.ids.forEach(function (p) { dl.appendChild(el('dt', null, p[0])); dl.appendChild(el('dd', null, p[1])); });
+    var wa = document.getElementById('co-done-wa');
+    wa.href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(x.wa); wa.textContent = x.waLabel;
+    document.getElementById('co-done-help').textContent = x.help;
     cart = []; write(CART_KEY, cart);
     form.hidden = true; document.querySelector('.co-summary').hidden = true;
     var box = document.getElementById('co-done'); box.hidden = false; box.focus();
-    document.querySelector('.co h1').textContent = 'Order confirmed';
+    document.querySelector('.co h1').textContent = x.title.indexOf('last step') >= 0 ? 'Almost done' : 'Order confirmed';
     status.textContent = ''; busy = false;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }

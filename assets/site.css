@@ -604,3 +604,6 @@ body.menu-open .burger span { background: transparent; }
   .hero h1 { margin: auto 0; padding: 24px 0; }
   .hero__ctas { margin-top: 0; }
 }
+
+/* Sold out (set in the admin) */
+.add.is-soldout, .add:disabled { background: #EEE; color: #777; border-color: #DDD; cursor: not-allowed; }

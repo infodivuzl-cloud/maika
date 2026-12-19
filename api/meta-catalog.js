@@ -1,6 +1,7 @@
 // GET /api/meta-catalog: product feed for Meta Commerce Manager (Facebook & Instagram Shops).
-// Built from api/_catalog.js, so prices in the feed always match the website.
-const { PRODUCTS } = require('./_catalog');
+// Uses the same live prices and stock as the website (admin, or api/_catalog.js without a database).
+const { store } = require('./_store');
+const { loadProducts } = require('./_shop');
 
 const SITE = 'https://www.maika.food';
 const ABOUT = {
@@ -14,15 +15,17 @@ const ORDERS_OPEN = '2027-01-01T00:00+05:30';
 
 const cell = v => { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
 
-module.exports = (req, res) => {
+module.exports = async (req, res) => {
   const preorder = Date.now() < Date.parse(ORDERS_OPEN);
+  let PRODUCTS;
+  try { PRODUCTS = await loadProducts(store()); } catch (e) { PRODUCTS = await loadProducts(null); }
   const head = ['id', 'title', 'description', 'availability', 'availability_date', 'condition', 'price', 'link', 'image_link', 'brand', 'google_product_category', 'quantity_to_sell_on_facebook'];
-  const rows = Object.keys(PRODUCTS).map(id => {
+  const rows = Object.keys(PRODUCTS).filter(id => PRODUCTS[id].active).map(id => {
     const p = PRODUCTS[id];
     return [
       id, `Maika ${p.name} (${p.pack})`, `${ABOUT[id] || 'Homemade by Maika, in small batches.'} ${p.pack} jar.`,
-      preorder ? 'preorder' : 'in stock', preorder ? ORDERS_OPEN : '', 'new', `${p.price.toFixed(2)} INR`,
-      `${SITE}/#${id}`, `${SITE}/images/catalog/${id}.jpg`, 'Maika', 'Food, Beverages & Tobacco > Food Items', 50,
+      !p.available ? 'out of stock' : preorder ? 'preorder' : 'in stock', preorder ? ORDERS_OPEN : '', 'new', `${p.price.toFixed(2)} INR`,
+      `${SITE}/#${id}`, `${SITE}/images/catalog/${id}.jpg`, 'Maika', 'Food, Beverages & Tobacco > Food Items', p.available ? (p.stock != null ? p.stock : 50) : 0,
     ];
   });
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');

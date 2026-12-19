@@ -1,15 +1,30 @@
-// GET /api/catalog: prices, delivery rule, whether online payment is on, and the Meta Pixel ID (if set).
-const { PRODUCTS, DELIVERY, MAX_QTY } = require('./_catalog');
+// GET /api/catalog: live prices and availability, delivery rule and dates, whether codes and online payment are on,
+// and the Meta Pixel ID (if set). Prices and stock come from the admin when the database is set up, else api/_catalog.js.
+const { MAX_QTY } = require('./_catalog');
+const { store } = require('./_store');
+const shop = require('./_shop');
 
-module.exports = (req, res) => {
+module.exports = async (req, res) => {
   const pixelId = /^\d{10,20}$/.test(process.env.META_PIXEL_ID || '') ? process.env.META_PIXEL_ID : '';
   const keyId = process.env.RAZORPAY_KEY_ID || '';
   const enabled = Boolean(keyId && process.env.RAZORPAY_KEY_SECRET);
-  res.setHeader('Cache-Control', 'no-store');
+  let s = store(), products, del, info, couponsOn = false;
+  try {
+    products = await shop.loadProducts(s); del = await shop.loadDelivery(s); info = await shop.dateInfo(s, del);
+    if (s) couponsOn = (await s.list('coupons')).some(c => c.active);
+  } catch (e) {
+    console.error('catalog', e && e.message); s = null;
+    products = await shop.loadProducts(null); del = await shop.loadDelivery(null); info = await shop.dateInfo(null, del);
+  }
+  const out = {};
+  Object.values(products).filter(p => p.active).forEach(p => { out[p.id] = shop.publicProduct(p); });
+  res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=20, stale-while-revalidate=60');
   res.status(200).json({
-    products: PRODUCTS,
-    delivery: DELIVERY,
+    products: out,
+    delivery: { fee: Number(del.fee), freeFrom: Number(del.freeFrom) },
+    dates: { first: info.first, chipDays: info.chipDays, closed: info.closed, full: info.full },
     maxQty: MAX_QTY,
+    orders: { saved: Boolean(s), coupons: couponsOn },
     payments: { enabled, provider: 'razorpay', keyId: enabled ? keyId : '' },
     meta: { pixelId },  // Meta Pixel: off until META_PIXEL_ID is set in Vercel; loads only after the visitor accepts
   });

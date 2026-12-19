@@ -632,5 +632,6 @@ body.menu-open .burger span { background: transparent; }
 /* Section and page titles: rounded bold lettering like the packaging, normal case, calmer size */
 :root { --round: 'Baloo 2', 'Archivo Black', system-ui, sans-serif; }
 .sec__head h2, .h2 { font: 800 clamp(30px, 3.3vw, 46px)/1.05 var(--round); text-transform: none; letter-spacing: -.01em; }
-.pg-head h1 { font: 800 clamp(40px, 5.2vw, 72px)/1 var(--round); text-transform: none; letter-spacing: -.015em; }
+.pg-head h1 { font: 800 clamp(40px, 5.2vw, 72px)/1.08 var(--round); text-transform: none; letter-spacing: -.015em; }
+.pg-head h1 .hl { display: inline-block; line-height: 1.1; padding: .06em .14em 0; margin-top: .08em; }
 .sec__head p { margin-top: 6px; }

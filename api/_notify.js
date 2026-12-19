@@ -3,6 +3,7 @@
 const { orderText, niceDate, inr, STATUS_LABEL } = require('./_shop');
 
 const from = () => process.env.EMAIL_FROM || 'Maika <orders@maika.food>';
+const replyTo = () => process.env.REPLY_TO || 'eat@maika.food';
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const html = text => '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1E1210;white-space:pre-wrap">' + esc(text) + '</div>';
 
@@ -14,14 +15,14 @@ async function send(to, subject, text) {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST', signal: ctl.signal,
       headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: from(), to: Array.isArray(to) ? to : [to], subject, text, html: html(text) }),
+      body: JSON.stringify({ from: from(), reply_to: replyTo(), to: Array.isArray(to) ? to : [to], subject, text, html: html(text) }),
     });
     clearTimeout(t);
     if (!r.ok) console.error('email failed', r.status, (await r.text()).slice(0, 200));
     return { sent: r.ok };
   } catch (e) { console.error('email error', e && e.message); return { sent: false }; }
 }
-const team = () => String(process.env.NOTIFY_EMAIL || '').split(',').map(s => s.trim()).filter(Boolean);
+const team = () => String(process.env.NOTIFY_EMAIL || 'eat@maika.food').split(',').map(s => s.trim()).filter(Boolean);
 const canEmail = () => Boolean(process.env.RESEND_API_KEY);
 
 function newOrder(o) {
@@ -46,4 +47,4 @@ function statusUpdate(o, status) {
   return send(o.customer.email, `Maika order ${o.number}: ${STATUS_LABEL[status]}`, `Hi ${o.customer.name},\n\n${STATUS_TEXT[status]}\n${track}\nOrder ${o.number}, delivery ${niceDate(o.deliveryDate)}.\n\nQuestions? WhatsApp us on +91 92206 60377.\n\nMaika`);
 }
 
-module.exports = { send, newOrder, confirmation, statusUpdate, canEmail };
+module.exports = { send, newOrder, confirmation, statusUpdate, canEmail, team };

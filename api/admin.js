@@ -7,6 +7,7 @@ const shop = require('./_shop');
 const notify = require('./_notify');
 
 const COOKIE = 'maika_admin';
+const ADMIN_EMAIL = () => String(process.env.ADMIN_EMAIL || 'eat@maika.food').trim().toLowerCase(); // owner login with ADMIN_PASSWORD
 const SESSION_HOURS = 12;
 const OWNER_ONLY = ['refund', 'capture', 'product-save', 'delivery-save', 'coupon-save', 'coupon-delete', 'staff-save', 'staff-reset', 'staff-delete', 'backup', 'test-email'];
 
@@ -56,7 +57,7 @@ async function userFrom(req, s) {
   if (mac.length !== good.length || !crypto.timingSafeEqual(Buffer.from(mac), Buffer.from(good))) return null;
   let p; try { p = JSON.parse(Buffer.from(body, 'base64url').toString()); } catch (err) { return null; }
   if (!(p.x > Date.now())) return null;
-  if (p.e === '*master') return { email: '', name: 'Owner (master password)', role: 'owner', master: true };
+  if (p.e === '*master') return { email: ADMIN_EMAIL(), name: ADMIN_EMAIL(), role: 'owner', master: true };
   if (!s) return null;
   const u = await s.get('staff', p.e);
   if (!u || !u.active || pwVer(u) !== p.v) return null;
@@ -132,7 +133,7 @@ module.exports = async (req, res) => {
       }
       if (same(pw, e.pw)) { setCookie(res, makeToken('*master', 'm'), SESSION_HOURS * 3600); return res.status(200).json({ ok: true }); }
       await sleep(900);
-      return res.status(401).json({ error: email ? 'Wrong email or password.' : 'Wrong password. Team members: type your email too.' });
+      return res.status(401).json({ error: 'Wrong email or password.' });
     }
     if (action === 'logout') { setCookie(res, '', 0); return res.status(200).json({ ok: true }); }
 
@@ -166,7 +167,7 @@ module.exports = async (req, res) => {
     if (action === 'session') {
       return res.status(200).json({
         loggedIn: Boolean(user), user, setUp: e.pw.length >= 10,
-        setup: { db: Boolean(s), dbKind: s ? s.kind : '', payments: Boolean(e.keyId && e.secret), live: e.keyId.startsWith('rzp_live_'), email: notify.canEmail(), notify: Boolean(process.env.NOTIFY_EMAIL), webhook: Boolean(process.env.RAZORPAY_WEBHOOK_SECRET) },
+        setup: { db: Boolean(s), dbKind: s ? s.kind : '', payments: Boolean(e.keyId && e.secret), live: e.keyId.startsWith('rzp_live_'), email: notify.canEmail(), notify: notify.team().join(', '), webhook: Boolean(process.env.RAZORPAY_WEBHOOK_SECRET) },
       });
     }
     if (!user) return res.status(401).json({ error: 'Please log in again.' });
@@ -354,8 +355,8 @@ module.exports = async (req, res) => {
       return res.status(200).json({ exported: now(), by: user.name, orders, products, coupons, settings, staff: staff.map(publicStaff) });
     }
     if (action === 'test-email' && isPost) {
-      const to = String(process.env.NOTIFY_EMAIL || '').split(',').map(x => x.trim()).filter(Boolean);
-      if (!notify.canEmail() || !to.length) throw bad('Add RESEND_API_KEY and NOTIFY_EMAIL in Vercel first.');
+      const to = notify.team();
+      if (!notify.canEmail() || !to.length) throw bad('Add RESEND_API_KEY in Vercel first.');
       const r = await notify.send(to, 'Maika admin test email', 'Order emails from the Maika admin are working.');
       if (!r.sent) throw bad('Resend did not accept the email. Check the key and that maika.food is verified in Resend.');
       return res.status(200).json({ ok: true, to: to.length });

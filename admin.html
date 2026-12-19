@@ -217,7 +217,7 @@
     <h1><svg class="mk-logo" role="img" aria-label="Maika" viewBox="0 0 879 202" focusable="false"><use href="/assets/maika-logo.svg#maika" fill="currentColor"/></svg> Admin</h1>
     <p class="lead">Orders, deliveries and the shop.</p>
     <div id="lf-login">
-      <label class="f"><span>Email</span><input type="email" id="lf-email" autocomplete="username" placeholder="Leave empty for the master password"></label>
+      <label class="f"><span>Email</span><input type="email" id="lf-email" autocomplete="username" placeholder="eat@maika.food"></label>
       <label class="f"><span>Password</span><input type="password" id="lf-pw" autocomplete="current-password" required></label>
       <button class="btn btn--primary" type="submit">Log in</button>
       <div class="links"><button type="button" class="linkbtn" id="lf-forgot">Forgot password?</button></div>
@@ -431,7 +431,6 @@
     var miss = [];
     if (!SETUP.db) miss.push('Database (Supabase): orders are not being saved yet');
     if (!SETUP.email) miss.push('Emails (Resend): no new-order or customer emails yet');
-    else if (!SETUP.notify) miss.push('NOTIFY_EMAIL: who should get new-order emails');
     if (SETUP.payments && !SETUP.webhook) miss.push('Razorpay webhook: catches payments if a customer closes the page early');
     if (!miss.length || !owner()) return '';
     return '<div class="warn"><h3>Finish setting up</h3><ul>' + miss.map(function (m) { return '<li>' + h(m) + '</li>'; }).join('') + '</ul><p class="small" style="margin:8px 0 0">Details in <a href="#team">Team &amp; setup</a>.</p></div>';
@@ -794,8 +793,8 @@
       check(SETUP.payments, 'Online payments (Razorpay)', SETUP.payments ? (SETUP.live ? 'Live keys.' : 'Test keys.') : 'Add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in Vercel.') +
       check(SETUP.webhook, 'Razorpay webhook', SETUP.webhook ? 'Payments are confirmed even if the customer closes the page.' : 'Optional: add the webhook in Razorpay and RAZORPAY_WEBHOOK_SECRET in Vercel.') +
       check(SETUP.email, 'Emails (Resend)', SETUP.email ? 'Customer and team emails are on.' : 'Add RESEND_API_KEY in Vercel (verify maika.food in Resend).') +
-      check(SETUP.notify, 'New-order emails to the team', SETUP.notify ? 'Set in NOTIFY_EMAIL.' : 'Add NOTIFY_EMAIL in Vercel (one or more emails, comma-separated).') +
-      '</ul>' + (owner() && SETUP.email && SETUP.notify ? '<button class="btn btn--sm mt" data-act="test-email">Send a test email</button>' : '') + '</div>';
+      check(SETUP.email, 'New-order emails', 'Go to ' + (SETUP.notify || 'eat@maika.food') + (SETUP.email ? '.' : ' once emails are on.') + ' Change with NOTIFY_EMAIL in Vercel.') +
+      '</ul>' + (owner() && SETUP.email ? '<button class="btn btn--sm mt" data-act="test-email">Send a test email</button>' : '') + '</div>';
     html += '</div>';
     if (owner() && !NEEDS_DB) {
       html += '<div class="spread mt2"><h3 style="font-size:18px">Team logins</h3><button class="btn btn--primary" data-act="staff-new">+ Add a login</button></div><p class="small muted">Owners can do everything. Team can see and update orders, the batch list, customers and reports, but not prices, codes, dates, refunds or logins.</p>' +
@@ -804,7 +803,7 @@
           return '<tr><td><b>' + h(u.name || u.email) + '</b><span class="sub">' + h(u.email) + '</span></td><td>' + (u.role === 'owner' ? 'Owner' : 'Team') + '</td><td>' + h(u.lastLogin ? when(u.lastLogin) : 'Never') + '</td><td>' + (u.active ? '<span class="pill pay-paid">On</span>' : '<span class="pill">Off</span>') + '</td>' +
             '<td class="r"><div class="row" style="justify-content:flex-end"><button class="btn btn--sm" data-act="staff-edit" data-email="' + h(u.email) + '">Edit</button>' + (self ? '' : '<button class="btn btn--sm" data-act="staff-reset" data-email="' + h(u.email) + '">New password</button><button class="btn btn--sm btn--danger" data-act="staff-del" data-email="' + h(u.email) + '">Delete</button>') + '</div></td></tr>';
         }).join('') + '</tbody></table>');
-      html += '<p class="small muted mt">The master password (ADMIN_PASSWORD in Vercel) always logs in as owner. Keep it safe and use personal logins day to day.</p>';
+      html += '<p class="small muted mt">' + h(ME.master ? ME.email : 'eat@maika.food') + ' with the master password (ADMIN_PASSWORD in Vercel) always logs in as owner. Keep it safe and use personal logins for the team.</p>';
     }
     main.innerHTML = html;
   };

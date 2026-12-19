@@ -614,3 +614,10 @@ body.menu-open .burger span { background: transparent; }
 
 /* Sold out (set in the admin) */
 .add.is-soldout, .add:disabled { background: #EEE; color: #777; border-color: #DDD; cursor: not-allowed; }
+
+/* Phones: the Fresh Small Batches sticker sits above the headline (the jar photo is hidden on phones) */
+.hero__sticker { display: none; }
+@media (max-width: 599px) {
+  .hero__sticker { display: block; align-self: flex-end; width: 150px; height: auto; margin: auto 0 0; transform: rotate(-4deg); }
+  .hero h1 { margin: 4px 0 auto; padding-top: 8px; }
+}

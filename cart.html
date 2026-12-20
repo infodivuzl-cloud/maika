@@ -165,6 +165,9 @@
     .co-item__img { width: 76px; height: 76px; }
   }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  /* Product photos hidden for now: delete these two lines to bring them back */
+  .co-item__img { display: none !important; }
+  .co-item { grid-template-columns: minmax(0, 1fr) !important; }
 
   /* palette overrides */
   .co-submit { background: #C5120E; color: #FFFFFF; }

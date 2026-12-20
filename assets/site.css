@@ -663,3 +663,18 @@ body.menu-open .burger span { background: transparent; }
 @media (min-width: 900px) { .story--sm { width: 75%; margin-inline: auto; } .story--sm .story__text { padding: clamp(24px, 3vw, 42px); } .story--sm .story__text blockquote.story__quote p { font-size: clamp(24px, 2.2vw, 32px); } }
 @media (max-width: 899px) { .story--sm .story__media--photo img, .story--sm .story__media--photo img:not(.x) { aspect-ratio: 16 / 15; object-position: 50% 65%; } }
 @media (max-width: 899px) { .story--sm .story__text { padding: 22px; } .story--sm .story__text blockquote.story__quote { margin-top: 16px; } .story--sm .story__text blockquote.story__quote::before { font-size: 64px; margin-bottom: 2px; } .story--sm .story__text blockquote.story__quote p { font-size: 24px; } .story--sm .story__text blockquote.story__quote + p { margin-top: 14px; font-size: 15.5px; } .story--sm .story__text .btn { margin-top: 18px; } }
+/* Customer rating band */
+.rate { background: var(--red); color: #fff; }
+.rate__in { display: flex; align-items: center; justify-content: center; gap: 18px 36px; flex-wrap: wrap; padding-top: 30px; padding-bottom: 30px; text-align: left; }
+.rate__score { display: flex; align-items: center; gap: 18px; }
+.rate__num { font: 800 clamp(52px, 6vw, 76px)/.9 var(--round); letter-spacing: -.02em; }
+.rate__num small { font-size: .42em; font-weight: 700; opacity: .85; margin-left: 2px; }
+.rate__stars { position: relative; display: inline-block; line-height: 0; }
+.rate__row { display: inline-flex; gap: 4px; white-space: nowrap; }
+.rate__row svg { width: clamp(24px, 2.4vw, 32px); height: clamp(24px, 2.4vw, 32px); flex: none; }
+.rate__row--off svg { fill: rgba(255, 255, 255, .28); }
+.rate__row--on { position: absolute; inset: 0 auto 0 0; overflow: hidden; }
+.rate__row--on svg { fill: var(--cream); }
+.rate__text { margin: 0; max-width: 30ch; font-size: clamp(16px, 1.5vw, 19px); line-height: 1.4; }
+.rate__text b { display: block; font: 800 clamp(22px, 2.2vw, 30px)/1.1 var(--round); }
+@media (max-width: 599px) { .rate__in { flex-direction: column; text-align: center; gap: 12px; padding-top: 26px; padding-bottom: 26px; } .rate__text { max-width: 26ch; } }

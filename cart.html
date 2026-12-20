@@ -165,9 +165,9 @@
     .co-item__img { width: 76px; height: 76px; }
   }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
-  /* Product photos hidden for now: delete these two lines to bring them back */
-  .co-item__img { display: none !important; }
-  .co-item { grid-template-columns: minmax(0, 1fr) !important; }
+  /* Old jar photos hidden for now (new product photos still show): delete these two lines to bring them back */
+  .co-item__img:has(img:is([src*="/jar-pinni."], [src*="/jar-panjiri."], [src*="/jar-dry-fruit-laddoo."], [src*="/jar-chikki."], [src*="/jar-til-laddoo."])) { display: none !important; }
+  .co-item:has(.co-item__img img:is([src*="/jar-pinni."], [src*="/jar-panjiri."], [src*="/jar-dry-fruit-laddoo."], [src*="/jar-chikki."], [src*="/jar-til-laddoo."])) { grid-template-columns: minmax(0, 1fr) !important; }
 
   /* palette overrides */
   .co-submit { background: #C5120E; color: #FFFFFF; }

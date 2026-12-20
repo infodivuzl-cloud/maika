@@ -705,8 +705,8 @@
   };
 
   // ---------- products ----------
-  var CATS = { laddoo: 'Laddoos & Pinni', classic: 'Panjiri & Chikki' };
-  var SITE_IMAGES = ['pinni', 'panjiri', 'til-laddoo', 'dry-fruit-laddoo', 'chikki', 'goond-laddoo', 'haldi-laddoo', 'pistachio-spread'];
+  var CATS = { laddoo: 'Laddoos & Pinni', classic: 'Panjiri & Chikki', chocolate: 'Chocolate' };
+  var SITE_IMAGES = ['pinni', 'panjiri', 'til-laddoo', 'dry-fruit-laddoo', 'chikki', 'goond-laddoo', 'haldi-laddoo', 'pistachio-spread', 'hazelnut-dragees', 'tiramisu-dragees'];
   var PF = { q: '', cat: '' };
   function prodById(id) { for (var i = 0; i < D.products.length; i++) if (D.products[i].id === id) return D.products[i]; return null; }
   function prodState(p) { return !p.active ? ['Hidden', 'pay-pending'] : !p.available ? ['Sold out', 'pay-refunded'] : ['On sale', 'pay-paid']; }

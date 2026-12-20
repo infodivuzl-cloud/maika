@@ -1,6 +1,6 @@
 // Starting products and delivery rule. Once the database is set up, products are added and changed in the
 // admin (panel.maika.food/products) and those win over the values here.
-// category: 'laddoo' (Laddoos & Pinni) or 'classic' (Panjiri & Chikki). ing: the short line on the card.
+// category: 'laddoo' (Laddoos & Pinni), 'classic' (Panjiri & Chikki) or 'chocolate' (Chocolate). ing: the short line on the card.
 const PRODUCTS = {
   'pinni': {name: 'Pinni', pack: '250 g', price: 349, category: 'laddoo', ing: 'Atta, desi ghee, gur, dry fruits',
     desc: 'Whole wheat atta roasted slowly in desi ghee, then pressed by hand with gur and dry fruits. The Punjabi winter favourite.'},
@@ -13,7 +13,7 @@ const PRODUCTS = {
   'chikki': {name: 'Chikki', pack: '250 g', price: 249, category: 'classic', ing: 'Gur, roasted peanuts',
     desc: 'Crunchy gur brittle packed with roasted peanuts, broken into bite-size pieces.'}
 };
-const CATEGORIES = ['laddoo', 'classic'];
+const CATEGORIES = ['laddoo', 'classic', 'chocolate'];
 
 // Delivery: ₹79, free when the order subtotal reaches ₹999.
 const DELIVERY = { fee: 79, freeFrom: 999 };

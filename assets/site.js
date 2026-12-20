@@ -116,7 +116,7 @@
     a.id = id; a.hidden = false; a.setAttribute('aria-labelledby', 'pd-' + id);
     var img = a.querySelector('.pd__media img'); if (img) { if (live.image && img.getAttribute('src') !== live.image) img.src = live.image; img.alt = 'Maika ' + live.name + ' jar'; }
     var h2 = a.querySelector('h2'); if (h2) { h2.id = 'pd-' + id; h2.textContent = live.name; }
-    if (live.desc) setText(a, '.pd__desc', live.desc);
+    var pdesc = a.querySelector('.pd__desc'); if (pdesc) { pdesc.textContent = live.desc || ''; pdesc.hidden = !live.desc; }
     a.querySelectorAll('dt').forEach(function (dt) {
       var dd = dt.nextElementSibling, k = dt.textContent.trim().toLowerCase(); if (!dd) return;
       if (k === 'inside' && live.ing) dd.textContent = live.ing;

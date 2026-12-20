@@ -24,6 +24,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/wgi.css">
 </head>
 <body>
 <a class="sr" href="#main">Skip to content</a>
@@ -59,6 +60,45 @@
     <div class="story__media"><img src="/images/jar-pinni.webp" alt="A jar of Maika Pinni" loading="lazy" decoding="async"></div>
   </div>
 </div></section>
+
+<section class="wgi" id="inside" aria-labelledby="wgi-title">
+  <svg class="wgi-ribbon" viewBox="0 -15 1600 245" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <path id="wgi-wave" d="M-200 118 C 0 30, 220 30, 420 104 S 820 182, 1020 96 S 1420 22, 1800 110" fill="none"/>
+    <use href="#wgi-wave" stroke="#1C1310" stroke-width="82"/>
+    <use href="#wgi-wave" stroke="#C5120E" stroke-width="72"/>
+    <text dy=".36em"><textPath id="wgi-run" href="#wgi-wave" startOffset="0">DESI GHEE  •  GUR  •  ATTA  •  NUTS &amp; SEEDS  •  DESI GHEE  •  GUR  •  ATTA  •  NUTS &amp; SEEDS  •  DESI GHEE  •  GUR  •  ATTA  •  NUTS &amp; SEEDS  •  DESI GHEE  •  GUR  •  ATTA  •  NUTS &amp; SEEDS  •  DESI GHEE  •  GUR  •  ATTA  •  NUTS &amp; SEEDS  •  </textPath></text>
+    <text id="wgi-measure" x="0" y="-200" visibility="hidden">DESI GHEE  •  GUR  •  ATTA  •  NUTS &amp; SEEDS  •  </text>
+  </svg>
+
+  <div class="wgi-wrap">
+    <h2 id="wgi-title">What goes in</h2>
+    <p class="wgi-sub">A short list of ingredients you can actually read.</p>
+
+    <div class="wgi-grid">
+      <article class="wgi-card" style="--n:0;--tilt:-1.6deg;--tint:#FFE38A;--badge:#C5120E">
+        <h3>Desi ghee</h3>
+        <p>For roasting atta and binding laddoos, the way it’s done at home.</p>
+      </article>
+
+      <article class="wgi-card" style="--n:1;--tilt:1.2deg;--tint:#F7B955;--badge:#FFDE7A">
+        <h3>Gur</h3>
+        <p>Jaggery for a deep, caramel sweetness in til laddoo, chikki and pinni.</p>
+      </article>
+
+      <article class="wgi-card" style="--n:2;--tilt:-1deg;--tint:#FFD9E3;--badge:#F76D95">
+        <h3>Atta</h3>
+        <p>Whole wheat flour, roasted slowly until it turns golden and nutty.</p>
+      </article>
+
+      <article class="wgi-card" style="--n:3;--tilt:1.7deg;--tint:#F9A8C0;--badge:#F0A63A">
+        <h3>Nuts&nbsp;&amp; seeds</h3>
+        <p>Almonds, cashews, peanuts and til, toasted before they go in.</p>
+      </article>
+    </div>
+
+    <a class="wgi-btn" href="/products">SHOP THE RANGE <span aria-hidden="true">→</span></a>
+  </div>
+</section>
 
 <section class="sec sec--sand" aria-labelledby="how-title"><div class="wrap">
   <div class="sec__head"><div><h2 id="how-title">How we make it</h2></div></div>
@@ -114,6 +154,7 @@
     <button type="button" class="keep">Continue shopping</button>
   </div>
 </aside>
+<script src="/assets/wgi.js" defer></script>
 <script src="/assets/site.js" defer></script>
 <script src="/cookie-banner.js" defer></script>
 </body>

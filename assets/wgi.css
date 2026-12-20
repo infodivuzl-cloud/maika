@@ -1,0 +1,38 @@
+/* What goes in: shared by the home and about pages */
+.wgi{--cream:#FFFFFF;--logo-cream:#FFFFFF;--ink:#1C1310;--display:"Archivo Black","Arial Black",Impact,sans-serif;--body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;font-family:var(--body);color:var(--ink);position:relative;padding:0 0 88px;background:var(--cream);overflow:hidden}
+
+/* ribbon */
+.wgi-ribbon{display:block;width:100%;height:clamp(110px,15.4vw,320px);margin-bottom:4px}
+.wgi-ribbon text{font-family:var(--display);font-size:44px;fill:var(--logo-cream);letter-spacing:.04em}
+
+.wgi-wrap{max-width:var(--max,1320px);margin:0 auto;padding:0 var(--pad,clamp(16px,4vw,40px))}
+
+/* headline: each letter is a span added by the script */
+.wgi h2{font-family:'Baloo 2',var(--display);font-weight:800;font-size:clamp(30px,3.3vw,46px);line-height:1.05;letter-spacing:-.01em;margin:24px 0 6px;text-wrap:balance}
+.wgi h2 .w{display:inline-block;white-space:nowrap}
+.wgi h2 .l{display:inline-block;transform-origin:50% 100%;animation:wgi-letter .7s cubic-bezier(.2,1.6,.4,1) both;animation-delay:calc(var(--i)*45ms)}
+.wgi h2 .l:hover{animation:wgi-hop .5s cubic-bezier(.3,1.8,.5,1)}
+@keyframes wgi-letter{0%{transform:translateY(.55em) rotate(-10deg) scaleY(.6)}60%{transform:translateY(-.08em) rotate(3deg) scaleY(1.08)}100%{transform:none}}
+@keyframes wgi-hop{0%,100%{transform:none}40%{transform:translateY(-.22em) rotate(-6deg)}}
+.wgi-sub{font-size:17px;margin:0 0 36px;max-width:60ch}
+
+/* cards */
+.wgi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px}
+@media (max-width:1020px){.wgi-grid{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:26px}}
+@media (max-width:560px){.wgi-grid{grid-template-columns:1fr;gap:20px}}
+.wgi-card{position:relative;background:var(--cream);border:3px solid var(--ink);border-radius:22px;padding:30px 26px 30px;box-shadow:7px 7px 0 var(--ink);
+  transform:rotate(var(--tilt));transition:transform .28s cubic-bezier(.3,1.6,.5,1),box-shadow .28s,background-color .35s;
+  animation:wgi-drop .9s cubic-bezier(.2,1.5,.4,1) both;animation-delay:calc(.25s + var(--n)*120ms)}
+@keyframes wgi-drop{0%{transform:translateY(70px) rotate(calc(var(--tilt) + 9deg)) scale(.86)}55%{transform:translateY(-10px) rotate(calc(var(--tilt) - 2deg)) scale(1.03)}100%{transform:rotate(var(--tilt))}}
+.wgi-card:hover{transform:translate(-4px,-6px) rotate(0deg);box-shadow:12px 13px 0 var(--ink)}
+.wgi-card h3{font-family:'Baloo 2',var(--display);font-weight:800;font-size:clamp(24px,2vw,28px);line-height:1.05;margin:0 0 12px;letter-spacing:-.005em}
+.wgi-card p{margin:0;font-size:17px;line-height:1.55}
+
+/* chunky button */
+.wgi-btn{display:inline-block;margin:46px 0 0;padding:18px 30px;font-family:var(--display);font-size:clamp(16px,1.5vw,20px);letter-spacing:.05em;color:var(--logo-cream);background:var(--red);text-decoration:none;
+  border:3px solid var(--ink);border-radius:16px;box-shadow:6px 6px 0 var(--ink);transition:transform .16s cubic-bezier(.3,1.6,.5,1),box-shadow .16s}
+.wgi-btn:hover{transform:translate(-2px,-3px) rotate(-1.5deg);box-shadow:9px 10px 0 var(--ink)}
+.wgi-btn:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.wgi-btn:active{transform:translate(6px,6px);box-shadow:0 0 0 var(--ink)}
+.wgi-btn span{display:inline-block;transition:transform .2s}
+.wgi-btn:hover span{transform:translateX(6px)}

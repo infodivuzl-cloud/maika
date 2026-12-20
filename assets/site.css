@@ -659,3 +659,7 @@ body.menu-open .burger span { background: transparent; }
 .story__text blockquote.story__quote::before { content: "\201C"; display: block; height: .42em; margin: 0 0 6px -4px; font: 800 88px/1 var(--round); color: var(--red); }
 .story__text blockquote.story__quote p { margin: 0; max-width: 15em; font: 800 clamp(28px, 2.9vw, 42px)/1.15 var(--round); color: var(--ink); }
 .story__text blockquote.story__quote + p { margin-top: 22px; color: var(--muted); }
+/* Our story: card 25% smaller */
+@media (min-width: 900px) { .story { width: 75%; margin-inline: auto; } .story__text { padding: clamp(24px, 3vw, 42px); } .story__text blockquote.story__quote p { font-size: clamp(24px, 2.2vw, 32px); } }
+@media (max-width: 899px) { .story__media--photo img, .story__media--photo img:not(.x) { aspect-ratio: 16 / 15; object-position: 50% 65%; } }
+@media (max-width: 899px) { .story__text { padding: 22px; } .story__text blockquote.story__quote { margin-top: 16px; } .story__text blockquote.story__quote::before { font-size: 64px; margin-bottom: 2px; } .story__text blockquote.story__quote p { font-size: 24px; } .story__text blockquote.story__quote + p { margin-top: 14px; font-size: 15.5px; } .story__text .btn { margin-top: 18px; } }

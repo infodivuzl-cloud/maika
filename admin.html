@@ -41,13 +41,36 @@
   .spread { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
 
   /* login */
-  .login { min-height: 100svh; display: grid; place-items: center; padding: 24px; background: var(--paper); }
-  .login form { width: min(400px, 100%); padding: 32px 28px; border: 1.5px solid var(--line); border-radius: 18px; background: var(--paper); box-shadow: 0 10px 40px rgba(30, 18, 16, .07); }
-  .login h1 { display: flex; align-items: flex-end; gap: 10px; margin-bottom: 6px; color: var(--red); font-family: var(--display); font-weight: 400; font-size: 24px; }
-  .login p.lead { margin: 0 0 20px; color: var(--muted); }
+  .login { position: relative; isolation: isolate; min-height: 100svh; display: grid; place-items: center; padding: 32px 20px; overflow: hidden; background: #2b1a12; }
+  .login::before { content: ""; position: absolute; inset: -40px; z-index: -2; background: url(/images/life/festive-box-400.webp) center / cover; filter: blur(22px) saturate(1.15); }
+  .login::after { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(30, 18, 16, .18); }
+  .lg-card { display: grid; grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); width: min(940px, 100%); min-height: 560px; padding: 14px; border-radius: 28px; background: #F8F5EF; box-shadow: 0 30px 80px rgba(20, 10, 6, .35); }
+  .lg-art { margin: 0; overflow: hidden; border-radius: 18px; background: #e9d9b8; }
+  .lg-art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+  .login form { display: flex; flex-direction: column; padding: 30px 44px 22px 52px; }
+  .lg-back { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; color: var(--ink); font-size: 14px; font-weight: 500; text-decoration: none; }
+  .lg-back:hover { color: var(--red); }
+  .lg-main { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 28px 0; }
+  .lg-kicker { margin: 0 0 6px; font-size: 17px; font-weight: 500; }
+  .login h1 { margin: 0 0 30px; color: var(--ink); font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; font-weight: 400; font-size: clamp(34px, 4.2vw, 46px); line-height: 1.08; letter-spacing: -.01em; }
   .login .f { margin-bottom: 12px; }
-  .login .btn--primary { width: 100%; min-height: 46px; margin-top: 6px; }
-  .login .links { margin-top: 14px; display: flex; justify-content: space-between; gap: 10px; font-size: 14px; }
+  .login .f > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .login input[type=email], .login input[type=password], .login input[type=text] { min-height: 46px; padding: 10px 14px; border: 1.5px solid transparent; border-radius: 12px; background: #ECE8E1; font-size: 15px; }
+  .login input::placeholder { color: #857a74; }
+  .login input:focus { border-color: var(--ink); background: #fff; }
+  .login .btn--primary { width: 100%; min-height: 46px; margin-top: 6px; border-radius: 12px; }
+  .login .links { margin-top: 16px; display: flex; gap: 6px; font-size: 14px; color: var(--muted); }
+  .login .linkbtn { color: var(--red); font-weight: 600; text-decoration: none; }
+  .login .linkbtn:hover { text-decoration: underline; }
+  .lg-foot { display: flex; align-items: center; gap: 16px; padding-top: 8px; }
+  .lg-foot .mk-logo { width: 118px; height: auto; color: var(--red); }
+  .lg-foot p { margin: 0; max-width: 22ch; font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 13px; line-height: 1.3; }
+  @media (max-width: 760px) {
+    .lg-card { grid-template-columns: 1fr; min-height: 0; padding: 6px; border-radius: 24px; }
+    .lg-art { display: none; }
+    .login form { padding: 22px 22px 18px; }
+    .lg-main { padding: 34px 0 30px; }
+  }
   .linkbtn { padding: 0; border: 0; background: none; color: var(--red); font-weight: 600; cursor: pointer; text-decoration: underline; }
   .msg { margin: 12px 0 0; font-size: 14px; font-weight: 600; color: var(--red); }
   .msg.ok { color: var(--ok); }
@@ -235,27 +258,34 @@
 <body>
 
 <div class="login" id="login" hidden>
+  <div class="lg-card">
+  <figure class="lg-art"><img src="/images/life/festive-box.webp" alt="" width="720" height="900" decoding="async"></figure>
   <form id="login-form" novalidate>
-    <h1><svg class="mk-logo" role="img" aria-label="Maika" viewBox="0 0 879 202" focusable="false"><use href="/assets/maika-logo.svg#maika" fill="currentColor"/></svg> Admin</h1>
-    <p class="lead">Orders, deliveries and the shop.</p>
+    <a class="lg-back" href="https://www.maika.food/"><span aria-hidden="true">&larr;</span> Back to maika.food</a>
+    <div class="lg-main">
+    <p class="lg-kicker">Log in to</p>
+    <h1>The Maika<br>Kitchen</h1>
     <div id="lf-login">
-      <label class="f"><span>Email</span><input type="email" id="lf-email" autocomplete="username" placeholder="eat@maika.food"></label>
-      <label class="f"><span>Password</span><input type="password" id="lf-pw" autocomplete="current-password" required></label>
+      <label class="f"><span>Email</span><input type="email" id="lf-email" autocomplete="username" placeholder="Enter email"></label>
+      <label class="f"><span>Password</span><input type="password" id="lf-pw" autocomplete="current-password" placeholder="Enter password" required></label>
       <button class="btn btn--primary" type="submit">Log in</button>
-      <div class="links"><button type="button" class="linkbtn" id="lf-forgot">Forgot password?</button></div>
+      <div class="links"><span>Can&rsquo;t log in?</span><button type="button" class="linkbtn" id="lf-forgot">Reset password</button></div>
     </div>
     <div id="lf-reset" hidden>
-      <label class="f"><span>Your email</span><input type="email" id="rf-email" autocomplete="username"></label>
+      <label class="f"><span>Your email</span><input type="email" id="rf-email" autocomplete="username" placeholder="Enter your email"></label>
       <button class="btn" type="button" id="rf-send" style="width:100%">Email me a code</button>
       <div id="rf-step2" hidden class="mt">
-        <label class="f"><span>6-digit code</span><input type="text" id="rf-code" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label>
-        <label class="f"><span>New password (10+ characters)</span><input type="password" id="rf-pw" autocomplete="new-password"></label>
+        <label class="f"><span>6-digit code</span><input type="text" id="rf-code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6-digit code"></label>
+        <label class="f"><span>New password (10+ characters)</span><input type="password" id="rf-pw" autocomplete="new-password" placeholder="New password (10+ characters)"></label>
         <button class="btn btn--primary" type="button" id="rf-save">Set new password</button>
       </div>
       <div class="links"><button type="button" class="linkbtn" id="lf-back">Back to log in</button></div>
     </div>
     <p class="msg" id="login-msg" role="alert"></p>
+    </div>
+    <div class="lg-foot"><svg class="mk-logo" role="img" aria-label="Maika" viewBox="0 0 879 202" focusable="false"><use href="/assets/maika-logo.svg#maika" fill="currentColor"/></svg><p>Orders, deliveries<br>and the shop.</p></div>
   </form>
+  </div>
 </div>
 
 <div id="app" hidden>

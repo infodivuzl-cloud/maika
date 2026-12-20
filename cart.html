@@ -47,6 +47,18 @@
   .co-back { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; }
   .co-back:hover { text-decoration: underline; text-underline-offset: 4px; }
 
+  /* Customer login (mobile number + OTP) */
+  .co-main.is-locked > :not(.co-login) { display: none !important; }
+  .co-login__lead { margin: -6px 0 18px; color: var(--muted); font-size: 15px; }
+  .co-login .co-field { max-width: 360px; }
+  .co-login .co-submit { margin-top: 16px; max-width: 360px; }
+  .co-login__alt { margin: 14px 0 0; font-size: 14px; color: var(--muted); }
+  .co-link { padding: 0; border: 0; background: none; color: var(--ink-dark); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+  .co-link:disabled { color: var(--muted); text-decoration: none; cursor: default; }
+  .co-login .co-status { margin: 12px 0 0; min-height: 0; color: #A3261B; font-size: 14px; }
+  .co-login--in { padding-block: 16px; }
+  .co-login--in p { margin: 0; font-size: 15px; }
+  #lg-recaptcha { position: absolute; }
   /* Page */
   .co { max-width: 1180px; margin: 0 auto; padding: 8px 24px 72px; }
   .co h1 { margin: 0 0 28px; font-family: 'Archivo Black', system-ui, sans-serif; font-weight: 400; text-transform: uppercase; font-size: clamp(34px, 4vw, 48px); line-height: 1; letter-spacing: .005em; color: var(--ink-dark); }
@@ -210,6 +222,29 @@
   <div class="co-grid">
 
     <form class="co-main" id="co-form" novalidate>
+      <section class="co-box co-login" id="co-login" hidden aria-labelledby="co-login-title">
+        <div id="lg-out">
+          <h2 id="co-login-title">Log in to order</h2>
+          <p class="co-login__lead">Use your mobile number. We&rsquo;ll send you a one-time code (OTP) by SMS.</p>
+          <div id="lg-step-phone">
+            <div class="co-field"><label for="lg-phone">Mobile number</label>
+              <div class="co-phone"><span aria-hidden="true">+91</span><input id="lg-phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="98765 43210"></div></div>
+            <button type="button" class="co-submit" id="lg-send">Send OTP</button>
+          </div>
+          <div id="lg-step-code" hidden>
+            <div class="co-field"><label for="lg-code">OTP sent to +91 <span id="lg-to"></span></label><input id="lg-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code"></div>
+            <button type="button" class="co-submit" id="lg-verify">Verify</button>
+            <p class="co-login__alt"><button type="button" class="co-link" id="lg-change">Change number</button> &middot; <button type="button" class="co-link" id="lg-resend" disabled>Resend OTP</button></p>
+          </div>
+          <div id="lg-step-name" hidden>
+            <div class="co-field"><label for="lg-name">Your name</label><input id="lg-name" autocomplete="name" maxlength="80"></div>
+            <button type="button" class="co-submit" id="lg-save">Create my account</button>
+          </div>
+          <p class="co-status" id="lg-status" role="status" aria-live="polite"></p>
+          <div id="lg-recaptcha"></div>
+        </div>
+        <div id="lg-in" hidden><p>Logged in as <b id="lg-who"></b> (+91 <span id="lg-num"></span>) &middot; <button type="button" class="co-link" id="lg-logout">Log out</button></p></div>
+      </section>
       <section class="co-box" aria-labelledby="co-personal">
         <h2 id="co-personal">Personal info</h2>
         <div class="co-row">
@@ -519,6 +554,7 @@
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     if (busy) return;
+    if (form.classList.contains('is-locked')) { document.getElementById('lg-phone').focus(); return; }
     if (!cart.length) { status.textContent = 'Your cart is empty.'; return; }
     if (soldOut().length) { status.textContent = soldOut().map(function (i) { return PRODUCTS[i.id].name; }).join(', ') + ' is sold out. Please remove it from your cart.'; return; }
     if (!form.reportValidity()) { status.textContent = 'Please fill in the highlighted fields.'; return; }
@@ -569,6 +605,7 @@
         help: 'Keep your order number for any question.' + (customer.email ? ' We\u2019ve emailed you the details too.' : '') });
     }).catch(function (err) {
       setBusy(false);
+      if (err.status === 401 && window.mkNeedLogin) { window.mkNeedLogin(err.message); return; }
       if (err.status === 400) { status.textContent = err.message; return; }
       whatsappOnly();
     });
@@ -609,7 +646,7 @@
         status.textContent = 'Payment failed: ' + ((r && r.error && r.error.description) || 'please try again') + '. Nothing was charged.';
       });
       rzp.open();
-    }).catch(function (err) { setBusy(false); status.textContent = err.message; });
+    }).catch(function (err) { setBusy(false); if (err.status === 401 && window.mkNeedLogin) { window.mkNeedLogin(err.message); return; } status.textContent = err.message; });
   }
   function paid(o, resp, number, message) {
     var amt = o.amount / 100;
@@ -637,6 +674,105 @@
     status.textContent = ''; busy = false;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
+
+
+  /* Customer login: mobile number + OTP by Firebase. Required to order only when switched on in Vercel. */
+  (function () {
+    var box = document.getElementById('co-login'), $ = function (id) { return document.getElementById(id); };
+    var msg = $('lg-status'), FB = null, auth = null, verifier = null, confirmation = null, token = '', timer = 0;
+    var FB_V = '10.12.2', FB_URL = 'https://www.gstatic.com/firebasejs/' + FB_V + '/';
+    function show(step) { ['phone', 'code', 'name'].forEach(function (k) { $('lg-step-' + k).hidden = k !== step; }); }
+    function say(t) { msg.textContent = t || ''; }
+    function lock(on) { form.classList.toggle('is-locked', on); }
+    function loadScript(src) {
+      return new Promise(function (ok, fail) { var sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = function () { fail(new Error('Could not load the login. Check your internet and try again.')); }; document.head.appendChild(sc); });
+    }
+    function ready() {
+      if (auth) return Promise.resolve();
+      return loadScript(FB_URL + 'firebase-app-compat.js').then(function () { return loadScript(FB_URL + 'firebase-auth-compat.js'); }).then(function () {
+        if (!window.firebase.apps.length) window.firebase.initializeApp(FB);
+        auth = window.firebase.auth(); auth.languageCode = 'en';
+      });
+    }
+    function newVerifier() {
+      if (verifier) { try { verifier.clear(); } catch (e) {} }
+      $('lg-recaptcha').innerHTML = '<div></div>';
+      verifier = new window.firebase.auth.RecaptchaVerifier($('lg-recaptcha').firstChild, { size: 'invisible' });
+      return verifier;
+    }
+    function nice(err) {
+      var c = (err && err.code) || '';
+      if (c === 'auth/invalid-verification-code') return 'That OTP is not right. Please check and try again.';
+      if (c === 'auth/code-expired') return 'That OTP has expired. Tap Resend OTP.';
+      if (c === 'auth/too-many-requests' || c === 'auth/quota-exceeded') return 'Too many tries. Please wait a few minutes and try again.';
+      if (c === 'auth/invalid-phone-number') return 'Please check the mobile number.';
+      if (c === 'auth/network-request-failed') return 'No internet connection. Please try again.';
+      return (err && err.message && !c) ? err.message : 'Something went wrong. Please try again.';
+    }
+    function loggedIn(user) {
+      $('lg-out').hidden = true; $('lg-in').hidden = false; box.classList.add('co-login--in');
+      $('lg-who').textContent = user.name; $('lg-num').textContent = user.phone;
+      var ph = $('co-phone'); ph.value = user.phone; ph.readOnly = true;
+      var parts = String(user.name).split(' '), n = $('co-name'), sn = $('co-surname');
+      if (!n.value) n.value = parts[0] || ''; if (!sn.value && parts.length > 1) sn.value = parts.slice(1).join(' ');
+      lock(false);
+    }
+    function loggedOut() {
+      $('lg-out').hidden = false; $('lg-in').hidden = true; box.classList.remove('co-login--in');
+      $('co-phone').readOnly = false; show('phone'); say(''); lock(true);
+    }
+    function countdown() {
+      var left = 30, b = $('lg-resend'); b.disabled = true; clearInterval(timer);
+      b.textContent = 'Resend OTP in ' + left + 's';
+      timer = setInterval(function () { left--; if (left <= 0) { clearInterval(timer); b.disabled = false; b.textContent = 'Resend OTP'; } else b.textContent = 'Resend OTP in ' + left + 's'; }, 1000);
+    }
+    function send() {
+      var phone = $('lg-phone').value.replace(/\D/g, '').slice(-10);
+      if (!/^[6-9]\d{9}$/.test(phone)) { say('Please type your 10-digit mobile number.'); $('lg-phone').focus(); return; }
+      var b = $('lg-send'); b.disabled = true; $('lg-resend').disabled = true; say('Sending OTP…');
+      ready().then(function () { return auth.signInWithPhoneNumber('+91' + phone, newVerifier()); }).then(function (c) {
+        confirmation = c; $('lg-to').textContent = phone; show('code'); say(''); $('lg-code').value = ''; $('lg-code').focus(); countdown();
+      }).catch(function (err) { say(nice(err)); }).then(function () { b.disabled = false; });
+    }
+    function finish(name) {
+      return post('/api/order?action=login', { idToken: token, name: name || '' }).then(function (d) {
+        if (d.needName) { show('name'); say(''); $('lg-name').focus(); return; }
+        try { auth && auth.signOut(); } catch (e) {}
+        say(''); loggedIn(d.user); $('co-name').focus();
+      });
+    }
+    function verify() {
+      var code = $('lg-code').value.replace(/\D/g, '');
+      if (code.length !== 6) { say('Please type the 6-digit OTP.'); $('lg-code').focus(); return; }
+      if (!confirmation) { show('phone'); return; }
+      var b = $('lg-verify'); if (b.disabled) return; b.disabled = true; say('Checking…');
+      confirmation.confirm(code).then(function (cred) { return cred.user.getIdToken(); }).then(function (t) { token = t; return finish(''); })
+        .catch(function (err) { say(err.status ? err.message : nice(err)); }).then(function () { b.disabled = false; });
+    }
+    function saveName() {
+      var name = $('lg-name').value.replace(/\s+/g, ' ').trim();
+      if (name.length < 2) { say('Please type your name.'); $('lg-name').focus(); return; }
+      var b = $('lg-save'); b.disabled = true; say('Creating your account…');
+      finish(name).catch(function (err) { say(err.message); if (err.status === 400) show('phone'); }).then(function () { b.disabled = false; });
+    }
+    $('lg-send').addEventListener('click', send);
+    $('lg-resend').addEventListener('click', send);
+    $('lg-verify').addEventListener('click', verify);
+    $('lg-save').addEventListener('click', saveName);
+    $('lg-change').addEventListener('click', function () { clearInterval(timer); confirmation = null; show('phone'); say(''); $('lg-phone').focus(); });
+    $('lg-logout').addEventListener('click', function () { post('/api/order?action=logout', {}).then(loggedOut, loggedOut); });
+    [['lg-phone', send], ['lg-code', verify], ['lg-name', saveName]].forEach(function (p) {
+      $(p[0]).addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); p[1](); } });
+    });
+    $('lg-code').addEventListener('input', function () { if (this.value.replace(/\D/g, '').length === 6) verify(); });
+    window.mkNeedLogin = function (text) { box.hidden = false; loggedOut(); say(text || ''); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+
+    post('/api/order?action=account', {}).then(function (a) {
+      if (!a.required) return;
+      FB = a.firebase; box.hidden = false;
+      if (a.user) loggedIn(a.user); else { loggedOut(); ready().catch(function () {}); }
+    }).catch(function () {});
+  })();
 
   render();
 })();

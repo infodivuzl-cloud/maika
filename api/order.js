@@ -1,8 +1,10 @@
 // POST /api/order?action=place   saves a cash-on-delivery order and returns its order number
 // POST /api/order?action=coupon  checks a discount code against the cart
+// POST /api/order?action=account | login | logout   customer login with mobile number + OTP (see _account.js)
 const { store } = require('./_store');
 const shop = require('./_shop');
 const notify = require('./_notify');
+const account = require('./_account');
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -13,6 +15,13 @@ module.exports = async (req, res) => {
   const s = store();
 
   try {
+    if (action === 'account') {
+      const c = account.config();
+      return res.status(200).json({ required: c.required, firebase: c.firebase, user: c.required ? account.customerFrom(req) : null });
+    }
+    if (action === 'login') return await account.login(s, req, res, body);
+    if (action === 'logout') return account.logout(res);
+
     if (action === 'coupon') {
       const products = await shop.loadProducts(s), del = await shop.loadDelivery(s);
       const pre = shop.priceItems(body.items, products, del, null);
@@ -25,6 +34,7 @@ module.exports = async (req, res) => {
 
     if (action === 'place') {
       if (body.website) return res.status(400).json({ error: 'Please try again.' }); // bots fill the hidden field
+      account.requireCustomer(req, body);
       const order = await shop.buildOrder(s, body, 'cod');
       if (!s) return res.status(200).json({ saved: false, order: { total: order.total, discount: order.discount, delivery: order.delivery } });
       await shop.saveNew(s, order);
@@ -38,6 +48,7 @@ module.exports = async (req, res) => {
     return res.status(404).json({ error: 'Unknown action.' });
   } catch (e) {
     if (e.status === 400) return res.status(400).json({ error: e.message });
+    if (e.status === 401) return res.status(401).json({ error: e.message, needLogin: true });
     console.error('order', action, e && e.message);
     return res.status(502).json({ error: 'Could not save your order. Please try again, or order on WhatsApp.' });
   }

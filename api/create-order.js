@@ -3,6 +3,7 @@
 const { store } = require('./_store');
 const shop = require('./_shop');
 const { clip } = shop;
+const account = require('./_account');
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -15,9 +16,10 @@ module.exports = async (req, res) => {
   const s = store();
   const method = body.customer && body.customer.method === 'upi' ? 'upi' : 'card';
   let order;
-  try { order = await shop.buildOrder(s, body, method); }
+  try { account.requireCustomer(req, body); order = await shop.buildOrder(s, body, method); }
   catch (e) {
     if (e.status === 400) return res.status(400).json({ error: e.message });
+    if (e.status === 401) return res.status(401).json({ error: e.message, needLogin: true });
     console.error('create-order build', e && e.message);
     return res.status(502).json({ error: 'Could not start the payment. Please try again in a minute.' });
   }

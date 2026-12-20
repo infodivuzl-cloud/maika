@@ -104,7 +104,8 @@
     <li><strong>When you ask for a reminder:</strong> your WhatsApp number and name, when you message us on WhatsApp.</li>
     <li><strong>When you contact us:</strong> whatever you choose to share in your message, call or email.</li>
   </ul>
-  <p>If you pay online, your payment is handled by <strong>Razorpay</strong>; we never see or store your card, UPI or bank details. Razorpay shares your name, phone, email, order details and payment status with us so we can deliver your order. We do not create customer accounts.</p>
+  <p>If you pay online, your payment is handled by <strong>Razorpay</strong>; we never see or store your card, UPI or bank details. Razorpay shares your name, phone, email, order details and payment status with us so we can deliver your order.</p>
+  <p>To order, you log in with your <strong>mobile number and a one-time code (OTP)</strong> sent by SMS. Your account holds only your name and mobile number. The OTP is sent and checked by <strong>Google Firebase</strong>, which also runs a Google reCAPTCHA check to stop automated abuse. We then keep you logged in on this device for up to 90 days, until you log out.</p>
 
   <h2>What stays on your device</h2>
   <p>Your cart, and your delivery note if you tick &ldquo;Save this note for my next orders&rdquo;, are saved in your browser&rsquo;s local storage so they are still there when you come back. This information stays on your device and is not sent to us. You can remove it at any time by emptying your cart or clearing your browser&rsquo;s site data.</p>
@@ -122,6 +123,7 @@
   <h2>Who else handles your information</h2>
   <ul>
     <li><strong>Razorpay:</strong> processes online payments under its own privacy policy and Indian payment regulations.</li>
+    <li><strong>Google Firebase:</strong> sends and checks the OTP for your login, using your mobile number, under Google&rsquo;s own privacy policy. Google reCAPTCHA runs during login to block automated abuse.</li>
     <li><strong>Supabase:</strong> hosts the secure database where we keep your order details.</li>
     <li><strong>Resend:</strong> sends your order confirmation and order update emails, if you give us your email address.</li>
     <li><strong>WhatsApp (Meta):</strong> carries any messages you send us on WhatsApp. Its own privacy policy applies to how it handles those messages.</li>

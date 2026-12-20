@@ -517,12 +517,12 @@
   var drawerBack = null;
   function openDrawer(html) {
     var d = $('drawer'); if (d.hidden) drawerBack = document.activeElement;
-    d.innerHTML = html; d.hidden = false; $('shade').hidden = false; document.body.style.overflow = 'hidden';
+    delete d.dataset.order; d.innerHTML = html; d.hidden = false; $('shade').hidden = false; document.body.style.overflow = 'hidden';
     var t = d.querySelector('[data-close]'); if (t) t.focus();
   }
   function closeDrawer(quiet) {
     var d = $('drawer'); if (d.hidden) return;
-    d.hidden = true; $('shade').hidden = true; document.body.style.overflow = ''; d.dataset.order = '';
+    d.hidden = true; $('shade').hidden = true; document.body.style.overflow = ''; delete d.dataset.order;
     if (quiet === true) return;
     if (cur().indexOf('orders/') === 0) setUrl('orders');
     if (drawerBack && drawerBack.focus) drawerBack.focus();
@@ -985,8 +985,8 @@
     if (t.closest('[data-stop]')) return;
     var link = t.closest('a[href^="#"]'); if (link && link.getAttribute('href').length > 1) { e.preventDefault(); go(link.getAttribute('href').slice(1)); return; }
     var cp = t.closest('[data-copy]'); if (cp) { (navigator.clipboard ? navigator.clipboard.writeText(cp.dataset.copy) : Promise.reject()).then(function () { toast('Copied'); }, function () { toast('Select and copy it by hand', true); }); return; }
-    var row = t.closest('[data-order]'); if (row && !t.closest('a,button')) { if (cur() === 'orders/' + row.dataset.order) openOrder(row.dataset.order); else go('orders/' + row.dataset.order); return; }
-    var cr = t.closest('[data-cust]'); if (cr && !t.closest('a,button')) { go('customers/' + cr.dataset.cust); return; }
+    var row = t.closest('tr[data-order]'); if (row && row.dataset.order && !t.closest('a,button')) { if (cur() === 'orders/' + row.dataset.order) openOrder(row.dataset.order); else go('orders/' + row.dataset.order); return; }
+    var cr = t.closest('tr[data-cust]'); if (cr && cr.dataset.cust && !t.closest('a,button')) { go('customers/' + cr.dataset.cust); return; }
     var tab = t.closest('[data-tab]'); if (tab) { OF.tab = tab.dataset.tab; route(); return; }
     var per = t.closest('[data-period]'); if (per) { RP.period = per.dataset.period; route(); return; }
     var dayBtn = t.closest('[data-day]'); if (dayBtn) { var d = dayBtn.dataset.day, i = DRAFT_CLOSED.indexOf(d); if (i >= 0) DRAFT_CLOSED.splice(i, 1); else DRAFT_CLOSED.push(d); drawCal(); return; }

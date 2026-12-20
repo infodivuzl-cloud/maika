@@ -135,12 +135,16 @@
     document.querySelectorAll('ul.grid').forEach(function (grid) {
       var tpl = grid.querySelector('li[id^="card-"]'); if (!tpl) return;
       tpl = tpl.cloneNode(true);
-      ids.forEach(function (id) {
+      /* a grid can leave some products out (data-skip) and put some first (data-order), e.g. the home page */
+      var skip = (grid.dataset.skip || '').split(','), order = (grid.dataset.order || '').split(',').filter(Boolean);
+      var rank = function (id) { var i = order.indexOf(id); return i < 0 ? order.length : i; };
+      var gids = ids.filter(function (id) { return skip.indexOf(id) < 0; }).sort(function (a, b) { return rank(a) - rank(b) || ids.indexOf(a) - ids.indexOf(b); });
+      gids.forEach(function (id) {
         var li = grid.querySelector('#card-' + CSS.escape(id));
         if (!li) { li = tpl.cloneNode(true); var b = li.querySelector('.card__badge'); if (b) b.remove(); }
         fillCard(li, id, map[id]); grid.appendChild(li);
       });
-      grid.querySelectorAll('li[id^="card-"]').forEach(function (li) { if (!map[li.id.slice(5)]) { li.dataset.gone = '1'; li.hidden = true; } });
+      grid.querySelectorAll('li[id^="card-"]').forEach(function (li) { if (gids.indexOf(li.id.slice(5)) < 0) { li.dataset.gone = '1'; li.hidden = true; } });
     });
     var first = document.querySelector('article.pd');
     if (first) {

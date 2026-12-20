@@ -11,7 +11,11 @@ const PRODUCTS = {
   'dry-fruit-laddoo': {name: 'Dry Fruit Laddoo', pack: '250 g', price: 449, category: 'laddoo', ing: 'Dates, almonds, cashews, desi ghee',
     desc: 'Dates and chopped nuts rolled into rich, chewy laddoos with plenty of crunch.'},
   'chikki': {name: 'Chikki', pack: '250 g', price: 249, category: 'classic', ing: 'Gur, roasted peanuts',
-    desc: 'Crunchy gur brittle packed with roasted peanuts, broken into bite-size pieces.'}
+    desc: 'Crunchy gur brittle packed with roasted peanuts, broken into bite-size pieces.'},
+  'hazelnut-dragees': {name: 'Hazelnut Dragees', pack: '100 g', price: 520, category: 'chocolate', ing: 'Roasted hazelnut, dark chocolate',
+    desc: 'Roasted hazelnut coated with dark chocolate.', soldOut: true},
+  'tiramisu-dragees': {name: 'Tiramisu Dragees', pack: '100 g', price: 520, category: 'chocolate', ing: 'Tiramisu, dark chocolate',
+    desc: 'Tiramisu coated with dark chocolate.', soldOut: true}
 };
 const CATEGORIES = ['laddoo', 'classic', 'chocolate'];
 

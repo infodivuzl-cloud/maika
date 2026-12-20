@@ -28,6 +28,19 @@
   }
 
   /* ---------- Product filter (products page) ---------- */
+  /* What goes in: slide the ribbon text along the wave, looping after one phrase */
+  (function () {
+    var run = document.getElementById('wgi-run'), meas = document.getElementById('wgi-measure');
+    if (!run || !meas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var unit = 0, off = 0, last = 0;
+    function step(t) {
+      if (!unit) unit = meas.getComputedTextLength() || 0;
+      if (last && unit) { off -= (t - last) * 0.055; if (off <= -unit) off += unit; run.setAttribute('startOffset', off.toFixed(1)); }
+      last = t; requestAnimationFrame(step);
+    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { unit = 0; });  // re-measure once the ribbon font has loaded
+    requestAnimationFrame(step);
+  })();
   var fbtns = document.querySelectorAll('[data-filter]'), FILTER = 'all';
   function applyFilter() {
     var n = 0;

@@ -17,14 +17,12 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Baloo+2:wght@700;800&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/archivo-black-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/site.css">
-<link rel="stylesheet" href="/assets/wgi.css">
 </head>
 <body>
 <a class="sr" href="#main">Skip to content</a>
@@ -63,9 +61,10 @@
 <section class="wgi" id="inside" aria-labelledby="wgi-title">
   <svg class="wgi-ribbon" viewBox="0 -15 1600 245" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <path id="wgi-wave" d="M-200 118 C 0 30, 220 30, 420 104 S 820 182, 1020 96 S 1420 22, 1800 110" fill="none"/>
-    <use href="#wgi-wave" stroke="#1C1310" stroke-width="82"/>
-    <use href="#wgi-wave" stroke="#C5120E" stroke-width="72"/>
+    <use href="#wgi-wave" stroke="#C5120E" stroke-width="82"/>
+    <use href="#wgi-wave" stroke="#FFFFFF" stroke-width="72"/>
     <text dy=".36em"><textPath id="wgi-run" href="#wgi-wave" startOffset="0">DESI GHEE  •  GUR  •  ATTA  •  NUTS &amp; SEEDS  •  DESI GHEE  •  GUR  •  ATTA  •  NUTS &amp; SEEDS  •  DESI GHEE  •  GUR  •  ATTA  •  NUTS &amp; SEEDS  •  DESI GHEE  •  GUR  •  ATTA  •  NUTS &amp; SEEDS  •  DESI GHEE  •  GUR  •  ATTA  •  NUTS &amp; SEEDS  •  </textPath></text>
+    <text id="wgi-measure" x="0" y="-200" visibility="hidden">DESI GHEE  •  GUR  •  ATTA  •  NUTS &amp; SEEDS  •  </text>
   </svg>
 
   <div class="wgi-wrap">

@@ -7,9 +7,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#C5120E">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/fonts.css">
 <style>
   :root { --red: #C5120E; --red-deep: #640907; --cream: #F6DDB4; --cream-soft: #FBEFD9; --pink: #F76D95; --ink: #1E1210; --muted: #6B5753; --paper: #FFFFFF; --bg: #FAF7F2; --line: rgba(30, 18, 16, .13); --ok: #1F6B45; --ok-bg: #DDF0E4; --warn-bg: #FFF1CC; --display: 'Archivo Black', 'Arial Black', sans-serif; --body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; }
   * { box-sizing: border-box; }
@@ -774,7 +772,7 @@
         .catch(function (e) { msg.textContent = e.message || 'Could not upload the photo.'; fail(e); });
     });
   }
-  // Make a photo at most 1000 px wide/high before uploading (keeps see-through backgrounds as WebP).
+  // Make a photo at most 700 px wide/high before uploading (keeps see-through backgrounds as WebP).
   function shrink(file) {
     return new Promise(function (ok, no) {
       var r = new FileReader();
@@ -783,7 +781,7 @@
         var im = new Image();
         im.onerror = function () { no(new Error('This file is not a photo we can use. Please choose a JPG or PNG.')); };
         im.onload = function () {
-          var k = Math.min(1, 1000 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+          var k = Math.min(1, 700 / Math.max(im.width, im.height)), c = document.createElement('canvas');
           c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
           var x = c.getContext('2d'), url = '';
           x.drawImage(im, 0, 0, c.width, c.height); url = c.toDataURL('image/webp', 0.85);

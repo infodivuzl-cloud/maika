@@ -379,7 +379,7 @@
     e.preventDefault();
     if ($('lf-login').hidden) return;
     var b = e.submitter || this.querySelector('[type=submit]'); b.disabled = true;
-    api('login', { email: $('lf-email').value.trim(), password: $('lf-pw').value }).then(function () { $('lf-pw').value = ''; boot(); })
+    api('login', { email: $('lf-email').value.trim(), password: $('lf-pw').value }).then(function () { $('lf-pw').value = ''; idleSaved = 0; idleMark(); boot(); })
       .catch(function (err) { $('login-msg').textContent = err.message; }).then(function () { b.disabled = false; });
   });
   $('lf-forgot').addEventListener('click', function () { $('lf-login').hidden = true; $('lf-reset').hidden = false; $('rf-email').value = $('lf-email').value; $('login-msg').textContent = ''; $('rf-email').focus(); });
@@ -398,11 +398,34 @@
   $('logout').addEventListener('click', function () { api('logout', {}).then(function () { showLogin('Logged out.'); }); });
   $('refresh').addEventListener('click', function () { load().then(function () { toast('Up to date'); }); });
 
+  // ---------- log out after 1 minute without use ----------
+  var IDLE_MS = 60000, IDLE_WARN = 50000, IDLE_KEY = 'maika-admin-active', idleLast = Date.now(), idleSaved = 0, idleWarned = false;
+  function idleGet() { try { return Number(localStorage.getItem(IDLE_KEY)) || 0; } catch (e) { return 0; } }
+  function idleMark() {
+    idleLast = Date.now(); idleWarned = false;
+    if (idleLast - idleSaved > 2000) { idleSaved = idleLast; try { localStorage.setItem(IDLE_KEY, String(idleLast)); } catch (e) {} }
+  }
+  function idleOut() {
+    try { localStorage.removeItem(IDLE_KEY); } catch (e) {}
+    api('logout', {}).catch(function () {}).then(function () { showLogin('Logged out after 1 minute without use.'); });
+  }
+  function idleCheck() {
+    if ($('app').hidden) return;
+    var gone = Date.now() - Math.max(idleLast, idleGet());
+    if (gone >= IDLE_MS) { $('app').hidden = true; idleOut(); }
+    else if (gone >= IDLE_WARN && !idleWarned) { idleWarned = true; toast('Logging out in 10 seconds. Move the mouse or tap to stay.', true); }
+  }
+  ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'scroll', 'input'].forEach(function (ev) { document.addEventListener(ev, idleMark, { passive: true, capture: true }); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) idleCheck(); });
+  setInterval(idleCheck, 1000);
+
   function boot() {
     return api('session').then(function (s) {
       SETUP = s.setup || {};
       if (!s.setUp) return showLogin('Admin is not set up yet: add ADMIN_PASSWORD (at least 10 characters) in Vercel, then redeploy.');
       if (!s.loggedIn) return showLogin('');
+      var lastUse = idleGet(); if (lastUse && Date.now() - lastUse >= IDLE_MS) return idleOut();
+      idleSaved = 0; idleMark();
       ME = s.user;
       $('who').innerHTML = '<b>' + h(ME.name) + '</b>' + (ME.role === 'owner' ? 'Owner' : 'Team');
       document.querySelectorAll('[data-owner]').forEach(function (a) { a.hidden = !owner(); });

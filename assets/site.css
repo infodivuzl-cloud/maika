@@ -689,3 +689,7 @@ body.menu-open .burger span { background: transparent; }
 .ci { grid-template-columns: minmax(0, 1fr); }
 .more li > div { display: none; }
 .story--solo { grid-template-columns: 1fr; max-width: 820px; margin-inline: auto; } .story--solo .story__text { border-right: 0; border-bottom: 0; }
+/* Hero heading: rounded, sentence case, underline accent instead of a box */
+.hero h1 { font: 800 clamp(46px, 5.6vw, 86px)/1 var(--round); text-transform: none; letter-spacing: -.025em; color: var(--ink); text-wrap: balance; }
+.hero h1 .hl, .hero .hl { display: inline; margin: 0; padding: 0; background: none; color: var(--red); text-decoration: underline; text-decoration-color: var(--pink); text-decoration-thickness: .14em; text-underline-offset: .1em; text-decoration-skip-ink: none; }
+@media (max-width: 599px) { .hero h1 { font-size: clamp(44px, 15.5vw, 66px); line-height: 1.02; } }

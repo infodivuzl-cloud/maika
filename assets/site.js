@@ -91,7 +91,7 @@
   function fillCard(li, id, live) {
     li.id = 'card-' + id; li.dataset.cat = live.category || li.dataset.cat || 'classic'; delete li.dataset.gone;
     li.querySelectorAll('a[href^="/products#"]').forEach(function (a) { a.href = '/products#' + id; });
-    var img = li.querySelector('.card__media img'); if (img && live.image && img.getAttribute('src') !== live.image) img.src = live.image;
+    var img = li.querySelector('.card__media img'); if (img && live.image && img.getAttribute('src') !== live.image && img.dataset.img !== live.image) img.src = live.image;
     setText(li, 'h3 a', live.name); setText(li, '.card__ing', live.ing);
     var media = li.querySelector('.card__media'), badge = media && media.querySelector('.card__badge');
     if (live.bestseller && media && !badge) { badge = el('span', 'card__badge', 'Best seller'); media.appendChild(badge); }
@@ -127,7 +127,7 @@
   });
   function fillDetail(a, id, live) {
     a.id = id; a.hidden = false; a.setAttribute('aria-labelledby', 'pd-' + id);
-    var img = a.querySelector('.pd__media img'); if (img) { if (live.image && img.getAttribute('src') !== live.image) img.src = live.image; img.alt = 'Maika ' + live.name + ' jar'; }
+    var img = a.querySelector('.pd__media img'); if (img) { if (live.image && img.getAttribute('src') !== live.image && img.dataset.img !== live.image) img.src = live.image; img.alt = 'Maika ' + live.name + ' jar'; }
     var h2 = a.querySelector('h2'); if (h2) { h2.id = 'pd-' + id; h2.textContent = live.name; }
     var pdesc = a.querySelector('.pd__desc'); if (pdesc) { pdesc.textContent = live.desc || ''; pdesc.hidden = !live.desc; }
     a.querySelectorAll('dt').forEach(function (dt) {

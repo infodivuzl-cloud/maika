@@ -714,9 +714,20 @@
   function bindBatchDay() { var b = $('b-day'); if (b) b.addEventListener('change', function () { go(this.value ? 'batch/' + this.value : 'batch'); }); }
   function batchOrders(d) { return D.orders.filter(function (o) { return counted(o) && o.deliveryDate === d; }); }
   function batchTotals(list) {
-    var m = {}; list.forEach(function (o) { o.lines.forEach(function (l) { m[l.name + ' (' + l.pack + ')'] = (m[l.name + ' (' + l.pack + ')'] || 0) + l.qty; }); });
+    // a gift box counts as the jars inside it, plus a separate "boxes to pack" line (not in the jar total)
+    var m = {}, boxes = {}, add = function (k, n) { m[k] = (m[k] || 0) + n; };
+    var byId = {}; (D.products || []).forEach(function (p) { byId[p.id] = p; });
+    list.forEach(function (o) { o.lines.forEach(function (l) {
+      var p = byId[l.id], b = p && p.bundle;
+      if (b && Object.keys(b).length) {
+        boxes[l.name + ' (boxes to pack)'] = (boxes[l.name + ' (boxes to pack)'] || 0) + l.qty;
+        Object.keys(b).forEach(function (cid) { var c = byId[cid]; add((c ? c.name + ' (' + c.pack + ')' : cid), l.qty * b[cid]); });
+      } else add(l.name + ' (' + l.pack + ')', l.qty);
+    }); });
     var rows = Object.keys(m).sort().map(function (k) { return [k, m[k]]; });
-    return { rows: rows, total: rows.reduce(function (t, r) { return t + r[1]; }, 0) };
+    var total = rows.reduce(function (t, r) { return t + r[1]; }, 0);
+    Object.keys(boxes).sort().forEach(function (k) { rows.push([k, boxes[k]]); });
+    return { rows: rows, total: total };
   }
 
   // ---------- customers ----------
@@ -756,7 +767,7 @@
   };
 
   // ---------- products ----------
-  var CATS = { laddoo: 'Laddoos & Pinni', classic: 'Panjiri & Chikki', chocolate: 'Chocolate' };
+  var CATS = { laddoo: 'Laddoos & Pinni', classic: 'Panjiri & Chikki', chocolate: 'Chocolate', gift: 'Gift boxes' };
   var SITE_IMAGES = ['pinni', 'panjiri', 'til-laddoo', 'dry-fruit-laddoo', 'chikki', 'goond-laddoo', 'haldi-laddoo', 'pistachio-spread', 'hazelnut-dragees', 'tiramisu-dragees'];
   var PF = { q: '', cat: '' };
   function prodById(id) { for (var i = 0; i < D.products.length; i++) if (D.products[i].id === id) return D.products[i]; return null; }

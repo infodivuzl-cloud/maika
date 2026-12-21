@@ -25,7 +25,7 @@ const jarImage = id => '/images/jar-' + id + '.webp';
 async function loadProducts(s) {
   const out = {};
   const base = (id, sort) => ({ id, sort, active: true, soldOut: false, stock: null, mrp: null, price500: null, bestseller: false, category: 'classic', ing: '', desc: '', image: '' });
-  Object.keys(PRODUCTS).forEach((id, i) => { out[id] = Object.assign(base(id, i + 1), PRODUCTS[id], { image: jarImage(id) }); });
+  Object.keys(PRODUCTS).forEach((id, i) => { out[id] = Object.assign(base(id, i + 1), PRODUCTS[id], { image: PRODUCTS[id].image || jarImage(id) }); });
   if (s) (await s.list('products')).forEach(p => {
     if (!p || !p.id) return;
     if (p.deleted) { delete out[p.id]; return; }
@@ -35,20 +35,34 @@ async function loadProducts(s) {
     out[p.id] = Object.assign(out[p.id] || base(p.id, 100), saved, { id: p.id });
   });
   const list = Object.values(out).filter(p => p.name && Number(p.price) > 0);
+  const today = todayIST();
   list.forEach(p => {
     if (!CATEGORIES.includes(p.category)) p.category = 'classic';
     if (!p.image) p.image = '/images/maika-jars-900.webp';
+    if (isIso(p.orderBy) && today > p.orderBy) p.active = false;   // ordering window is over (e.g. the Lohri box)
     p.available = Boolean(p.active && !p.soldOut && (p.stock == null || p.stock > 0));
+  });
+  // a gift box is only available while every jar inside it is
+  list.forEach(p => {
+    const b = bundleOf(p); if (!b) return;
+    if (Object.keys(b).some(id => { const c = out[id]; return !c || !c.available; })) p.available = false;
   });
   list.sort((a, b) => (Number(a.sort) || 0) - (Number(b.sort) || 0) || a.name.localeCompare(b.name));
   const sorted = {}; list.forEach(p => { sorted[p.id] = p; });
   return sorted;
 }
+// Jars inside a gift box: { productId: count }, or null for a normal product.
+function bundleOf(p) {
+  const b = p && (p.bundle || (PRODUCTS[p.id] && PRODUCTS[p.id].bundle));
+  return b && typeof b === 'object' && Object.keys(b).length ? b : null;
+}
+const jarsIn = id => { const b = bundleOf(Object.assign({ id }, PRODUCTS[id] || {})); return b ? Object.values(b).reduce((t, n) => t + n, 0) : 1; };
 const publicProduct = p => ({
   name: p.name, pack: p.pack, price: p.price, mrp: Number(p.mrp) > Number(p.price) ? Number(p.mrp) : null,
   price500: Number(p.price500) > 0 ? Number(p.price500) : null,
   category: p.category, ing: p.ing || '', desc: p.desc || '', image: p.image, bestseller: Boolean(p.bestseller),
   available: p.available, left: p.stock != null && p.stock > 0 && p.stock <= 5 ? p.stock : null,
+  orderBy: isIso(p.orderBy) ? p.orderBy : null, deliverBy: isIso(p.deliverBy) ? p.deliverBy : null, gift: Boolean(bundleOf(p)),
 });
 
 // ---------- delivery settings and dates ----------
@@ -59,7 +73,7 @@ async function loadDelivery(s) {
   return out;
 }
 const counts = o => o.status !== 'cancelled' && (o.paymentStatus === 'cod' || o.paymentStatus === 'paid');
-const jarsOf = o => (o.lines || []).reduce((t, l) => t + (l.qty || 0), 0);
+const jarsOf = o => (o.lines || []).reduce((t, l) => t + (l.qty || 0) * jarsIn(l.id), 0);
 async function dateInfo(s, del) {
   const today = todayIST();
   let first = addDays(today, Math.max(0, Number(del.leadDays) || 0));
@@ -120,6 +134,11 @@ function priceItems(items, products, del, coupon) {
     if (!p.available) throw bad(p.name + ' is sold out right now. Please remove it from your cart.');
     jars[it.id] = (jars[it.id] || 0) + qty;  // stock counts jars of any size
     if (p.stock != null && jars[it.id] > p.stock) throw bad('Only ' + p.stock + ' ' + p.name + ' left. Please lower the quantity.');
+    const b = bundleOf(p);
+    if (b) Object.keys(b).forEach(cid => {   // a gift box also uses jars of each sweet inside it
+      const c = products[cid]; jars[cid] = (jars[cid] || 0) + qty * b[cid];
+      if (c && c.stock != null && jars[cid] > c.stock) throw bad('Only ' + c.stock + ' ' + c.name + ' left for the ' + p.name + '. Please lower the quantity.');
+    });
     const unit = big ? Number(p.price500) : p.price;
     lines.push(Object.assign({ id: it.id, name: p.name, pack: big ? BIG_LABEL : p.pack, qty, unit, total: unit * qty }, big ? { size: BIG } : {}));
   }
@@ -164,7 +183,11 @@ async function buildOrder(s, body, payment, opts) {
   const price = priceItems(body.items, products, del, coupon);
   const deliveryDate = clip(body.deliveryDate, 10);
   if (admin) { if (!isIso(deliveryDate)) throw bad('Please choose a delivery date.'); }
-  else checkDate(deliveryDate, await dateInfo(s, del), price.lines.reduce((t, l) => t + l.qty, 0));
+  else {
+    checkDate(deliveryDate, await dateInfo(s, del), price.lines.reduce((t, l) => t + l.qty * jarsIn(l.id), 0));
+    price.lines.forEach(l => { const p = products[l.id];
+      if (p && isIso(p.deliverBy) && deliveryDate > p.deliverBy) throw bad('The ' + p.name + ' is delivered by ' + niceDate(p.deliverBy) + '. Please choose a date up to then.'); });
+  }
   const now = new Date().toISOString();
   return {
     number: orderNumber(), createdAt: now, source: 'website',
@@ -186,9 +209,15 @@ async function saveNew(s, order) {
 
 // Stock: taken when an order is placed (cash) or paid (online), returned when it is cancelled.
 async function moveStock(s, order, sign) {
+  const take = {};
   for (const l of order.lines || []) {
-    const p = await s.get('products', l.id);
-    if (p && p.stock != null) await s.put('products', l.id, Object.assign({}, p, { stock: Math.max(0, Number(p.stock) - sign * l.qty) }));
+    take[l.id] = (take[l.id] || 0) + l.qty;
+    const b = bundleOf(Object.assign({ id: l.id }, PRODUCTS[l.id] || {}, (await s.get('products', l.id)) || {}));
+    if (b) Object.keys(b).forEach(cid => { take[cid] = (take[cid] || 0) + l.qty * b[cid]; });   // gift box: its jars too
+  }
+  for (const id of Object.keys(take)) {
+    const p = await s.get('products', id);
+    if (p && p.stock != null) await s.put('products', id, Object.assign({}, p, { stock: Math.max(0, Number(p.stock) - sign * take[id]) }));
   }
 }
 

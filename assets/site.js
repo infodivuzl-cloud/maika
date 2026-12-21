@@ -127,13 +127,13 @@
   });
   function fillDetail(a, id, live) {
     a.id = id; a.hidden = false; a.setAttribute('aria-labelledby', 'pd-' + id);
-    var img = a.querySelector('.pd__media img'); if (img) { if (live.image && img.getAttribute('src') !== live.image && img.dataset.img !== live.image) img.src = live.image; img.alt = 'Maika ' + live.name + ' jar'; }
+    var img = a.querySelector('.pd__media img'); if (img) { if (live.image && img.getAttribute('src') !== live.image && img.dataset.img !== live.image) img.src = live.image; img.alt = 'Maika ' + live.name + (live.gift ? '' : ' jar'); }
     var h2 = a.querySelector('h2'); if (h2) { h2.id = 'pd-' + id; h2.textContent = live.name; }
     var pdesc = a.querySelector('.pd__desc'); if (pdesc) { pdesc.textContent = live.desc || ''; pdesc.hidden = !live.desc; }
     a.querySelectorAll('dt').forEach(function (dt) {
       var dd = dt.nextElementSibling, k = dt.textContent.trim().toLowerCase(); if (!dd) return;
       if (k === 'inside' && live.ing) dd.textContent = live.ing;
-      if (k === 'pack') dd.textContent = live.pack + ' jar';
+      if (k === 'pack') dd.textContent = live.pack + (live.gift ? '' : ' jar');
     });
     var hb = a.querySelector('.pd__badge');
     if (live.bestseller && !hb && h2) { hb = el('span', 'pd__badge', 'Best seller'); h2.parentNode.insertBefore(hb, h2); }
@@ -146,8 +146,9 @@
   function syncPage(map) {
     var ids = Object.keys(map);
     document.querySelectorAll('ul.grid').forEach(function (grid) {
-      var tpl = grid.querySelector('li[id^="card-"]'); if (!tpl) return;
-      tpl = tpl.cloneNode(true);
+      /* new cards copy a plain product card, never a gift box card (it has its own flag and photo) */
+      var tpl = grid.querySelector('li[id^="card-"]:not([data-cat="gift"])') || grid.querySelector('li[id^="card-"]'); if (!tpl) return;
+      tpl = tpl.cloneNode(true); tpl.removeAttribute('data-until'); tpl.querySelectorAll('.card__flag').forEach(function (f) { f.remove(); });
       /* a grid can leave some products out (data-skip) and put some first (data-order), e.g. the home page */
       var skip = (grid.dataset.skip || '').split(','), order = (grid.dataset.order || '').split(',').filter(Boolean);
       var rank = function (id) { var i = order.indexOf(id); return i < 0 ? order.length : i; };
@@ -159,9 +160,9 @@
       });
       grid.querySelectorAll('li[id^="card-"]').forEach(function (li) { if (gids.indexOf(li.id.slice(5)) < 0) { li.dataset.gone = '1'; li.hidden = true; } });
     });
-    var first = document.querySelector('article.pd');
+    var first = document.querySelector('article.pd:not(#lohri-box)') || document.querySelector('article.pd');
     if (first) {
-      var box = first.parentNode, ptpl = first.cloneNode(true);
+      var box = first.parentNode, ptpl = first.cloneNode(true); ptpl.removeAttribute('data-until');
       ids.forEach(function (id) {
         var a = box.querySelector('article.pd#' + CSS.escape(id));
         if (!a) { a = ptpl.cloneNode(true); var b = a.querySelector('.pd__badge'); if (b) b.remove(); }

@@ -58,13 +58,20 @@
   <div class="sec__head" style="margin-bottom:0;align-items:center">
     <ul class="filters" aria-label="Filter products">
       <li><button type="button" data-filter="all" aria-pressed="true">All</button></li>
+      <li><button type="button" data-filter="gift" aria-pressed="false">Gift boxes</button></li>
       <li><button type="button" data-filter="laddoo" aria-pressed="false">Laddoos &amp; Pinni</button></li>
       <li><button type="button" data-filter="classic" aria-pressed="false">Panjiri &amp; Chikki</button></li>
       <li><button type="button" data-filter="chocolate" aria-pressed="false">Chocolate</button></li>
     </ul>
     <span class="sec__link" style="border:0" data-count aria-live="polite">5 products</span>
   </div>
-  <ul class="grid"><li id="card-pinni" data-cat="laddoo"><article class="card">
+  <ul class="grid"><li id="card-lohri-box" data-cat="gift" data-until="2027-01-08"><article class="card">
+      <a class="card__media" href="/products#lohri-box" tabindex="-1" aria-hidden="true"><img src="/images/products/lohri-box.webp" width="640" height="640" alt="" loading="lazy" decoding="async"><span class="card__flag">Order by 8 Jan</span></a>
+      <h3><a href="/products#lohri-box">Lohri Gift Box</a></h3>
+      <p class="card__ing">Pinni, Panjiri, Dry Fruit Laddoo and Chikki</p>
+      <div class="card__buy"><span class="card__price" data-price="lohri-box">₹1,299</span><span class="card__pack" data-pack="lohri-box">4 jars × 250 g</span></div>
+      <button type="button" class="add" data-add="lohri-box" aria-label="Add Lohri Gift Box to cart">+ Add to cart</button>
+    </article></li><li id="card-pinni" data-cat="laddoo"><article class="card">
       <a class="card__media" href="/products#pinni" tabindex="-1" aria-hidden="true"><img src="/images/products/pinni-mxvn4xp8-785c78-2.webp" data-img="/api/catalog?image=p-mxvn4xp8-785c78" width="640" height="640" alt="" loading="lazy" decoding="async"></a>
       <h3><a href="/products#pinni">Pinni</a></h3>
       <p class="card__ing">Atta, desi ghee, gur, dry fruits</p>
@@ -93,7 +100,16 @@
 
 <section class="sec sec--sand" aria-labelledby="details-title"><div class="wrap">
   <div class="sec__head"><div><h2 id="details-title">What&rsquo;s in each jar</h2><p>Every ingredient, in plain words.</p></div></div>
-  <article class="pd" id="pinni" aria-labelledby="pd-pinni">
+  <article class="pd" id="lohri-box" aria-labelledby="pd-lohri-box" data-until="2027-01-08">
+    <div class="pd__media"><img src="/images/products/lohri-box.webp" width="640" height="640" alt="Maika Lohri Gift Box" loading="lazy" decoding="async"></div>
+    <div class="pd__body">
+      <h2 id="pd-lohri-box">Lohri Gift Box</h2>
+      <p class="pd__desc">All four of our winter sweets, one 250 g jar each, packed in the Maika Winter Box. Order by 8 Jan for delivery by 12 Jan, in time for Lohri.</p>
+      <dl><dt>Inside</dt><dd>Pinni, Panjiri, Dry Fruit Laddoo and Chikki</dd><dt>Pack</dt><dd>4 jars × 250 g</dd><dt>Order by</dt><dd>Friday 8 Jan, delivered by Tuesday 12 Jan</dd><dt>Made in</dt><dd>Bareilly, in small batches</dd></dl>
+      <div class="pd__buy"><span class="pd__price"><span data-price="lohri-box">₹1,299</span><small data-pack="lohri-box">4 jars × 250 g</small></span>
+        <button type="button" class="add" data-add="lohri-box" aria-label="Add Lohri Gift Box to cart">+ Add to cart</button></div>
+    </div>
+  </article><article class="pd" id="pinni" aria-labelledby="pd-pinni">
     <div class="pd__media"><img src="/images/products/pinni-mxvn4xp8-785c78-2.webp" data-img="/api/catalog?image=p-mxvn4xp8-785c78" width="640" height="640" alt="Maika Pinni jar" loading="lazy" decoding="async"></div>
     <div class="pd__body">
       <h2 id="pd-pinni">Pinni</h2>
@@ -133,6 +149,7 @@
 </div></section>
 
 </main>
+<script>document.querySelectorAll('[data-until]').forEach(function (e) { if (Date.now() > Date.parse(e.dataset.until + 'T23:59:59+05:30')) e.remove(); });</script>
 <footer class="site-footer">
   <div class="wrap">
     <div class="ft-top">

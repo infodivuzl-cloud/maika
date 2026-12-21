@@ -47,6 +47,7 @@
   .co-back { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; }
   .co-back:hover { text-decoration: underline; text-underline-offset: 4px; }
 
+  .co-by { margin: 10px 0 0; font-size: 14px; font-weight: 600; color: var(--ink-dark); }
   /* Customer login (mobile number + OTP) */
   .co-main.is-locked > :not(.co-login) { display: none !important; }
   .co-login__lead { margin: -6px 0 18px; color: var(--muted); font-size: 15px; }
@@ -370,7 +371,7 @@
   /* products added in the admin: the last catalogue this device saw (saved by site.js) */
   function addLive(id, live) {
     var p = PRODUCTS[id] || (PRODUCTS[id] = { name: live.name, desc: live.ing || '', pack: live.pack, price: live.price });
-    p.name = live.name; p.price = live.price; p.price500 = live.price500 || null; p.pack = live.pack; p.image = live.image; p.available = live.available !== false; p.left = live.left || null;
+    p.name = live.name; p.price = live.price; p.price500 = live.price500 || null; p.pack = live.pack; p.image = live.image; p.available = live.available !== false; p.left = live.left || null; p.deliverBy = live.deliverBy || null;
   }
   var cachedProducts = read('maika-products', null);
   if (cachedProducts && typeof cachedProducts === 'object') Object.keys(cachedProducts).forEach(function (id) { addLive(id, cachedProducts[id]); });
@@ -430,6 +431,7 @@
     document.getElementById('co-total').textContent = cart.length ? rupees(t.total) : rupees(0);
     submit.disabled = cart.length === 0 || busy;
     updatePayUi();
+    if (dates) buildDates();
   }
   function totals() {
     var sub = cart.reduce(function (s, i) { return s + unit(PRODUCTS[i.id], sz(i)) * i.qty; }, 0);
@@ -512,7 +514,10 @@
   function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function fromIso(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
   function nice(d) { return DAY[d.getDay()] + ', ' + d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear(); }
-  function blocked(s) { return (DATES.closed || []).indexOf(s) >= 0 || (DATES.full || []).indexOf(s) >= 0; }
+  /* a gift box in the cart (e.g. the Lohri box) sets the latest delivery date */
+  function lastDay() { var m = ''; cart.forEach(function (i) { var b = PRODUCTS[i.id] && PRODUCTS[i.id].deliverBy; if (b && (!m || b < m)) m = b; }); return m; }
+  function lastDayFor() { var m = lastDay(), n = ''; cart.forEach(function (i) { if (PRODUCTS[i.id] && PRODUCTS[i.id].deliverBy === m) n = PRODUCTS[i.id].name; }); return n; }
+  function blocked(s) { var m = lastDay(); return (DATES.closed || []).indexOf(s) >= 0 || (DATES.full || []).indexOf(s) >= 0 || Boolean(m && s > m); }
   function buildDates() {
     var today = new Date(); today.setHours(0, 0, 0, 0);
     var tomorrow = new Date(today); tomorrow.setDate(tomorrow.getDate() + 1);
@@ -533,6 +538,11 @@
     var again = keep && dates.querySelector('input[value="' + keep + '"]');
     if (again) again.checked = true; else if (!other.value && dates.querySelector('input')) dates.querySelector('input').checked = true;
     other.min = iso(first);
+    var m = lastDay(), by = document.getElementById('co-by');
+    other.max = m || '';
+    if (other.value && m && other.value > m) other.value = '';
+    if (!by) { by = el('p', 'co-by'); by.id = 'co-by'; dates.parentNode.insertBefore(by, dates.nextSibling); }
+    by.hidden = !m; if (m) by.textContent = 'The ' + lastDayFor() + ' is delivered by ' + nice(fromIso(m)) + '.';
   }
   buildDates();
   otherBtn.addEventListener('click', function () {
@@ -562,6 +572,7 @@
     var picked = dates.querySelector('input:checked');
     var dateIso = picked ? picked.value : other.value;
     if (!dateIso) { status.textContent = 'Please choose a delivery date.'; return; }
+    if (lastDay() && dateIso > lastDay()) { status.textContent = 'The ' + lastDayFor() + ' is delivered by ' + nice(fromIso(lastDay())) + '. Please choose a date up to then.'; return; }
     if (blocked(dateIso)) { status.textContent = 'We can\u2019t deliver on that day. Please choose another date.'; return; }
     var when = nice(fromIso(dateIso));
     var addr = [v('co-house'), v('co-floor') && 'Floor ' + v('co-floor'), v('co-flat') && 'Flat ' + v('co-flat'), v('co-street'),

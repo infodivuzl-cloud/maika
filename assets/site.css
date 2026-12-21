@@ -755,3 +755,26 @@ body.menu-open .burger span { background: transparent; }
   #main > .rate { order: 1; }
   #main > .quotes-sec { order: 2; border-bottom: 0; }
 }
+
+/* Lohri gift box: home banner, and the box photo filling its product card */
+.lohri { border-bottom: var(--line); background: var(--paper); }
+.lohri__in { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: center; padding-top: clamp(36px, 5vw, 64px); padding-bottom: clamp(36px, 5vw, 64px); }
+.lohri__media { display: block; border: var(--line); overflow: hidden; aspect-ratio: 4 / 5; background: var(--cream); }
+.lohri__media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.lohri__text h2 { margin: 14px 0 0; font: 400 clamp(36px, 4.6vw, 64px)/.95 var(--display); text-transform: uppercase; color: var(--red); }
+.lohri__lead { margin: 16px 0 0; max-width: 520px; font-size: 17px; }
+.lohri__price { display: flex; align-items: baseline; gap: 14px; margin: 20px 0 0; }
+.lohri__price b { font: 800 clamp(30px, 3vw, 38px)/1 var(--round); color: var(--ink); }
+.lohri__price span { font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--red); }
+.lohri__when { margin: 10px 0 0; font-size: 15px; color: var(--muted); }
+.lohri__when b { color: var(--ink); }
+.lohri__ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+li[data-cat="gift"] .card__media img { inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.card__flag { position: absolute; left: 10px; bottom: 10px; z-index: 1; padding: 5px 10px; background: var(--cream); color: var(--ink); font: 800 11.5px/1.2 var(--body); letter-spacing: .06em; text-transform: uppercase; }
+.pd#lohri-box .pd__media img { width: min(80%, 340px); filter: none; }
+@media (max-width: 767px) {
+  .lohri__in { grid-template-columns: 1fr; }
+  .lohri__media { aspect-ratio: 4 / 3; }
+  .lohri__media img { object-position: 50% 40%; }
+  .lohri__ctas .btn { flex: 1 1 100%; }
+}

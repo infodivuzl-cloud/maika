@@ -52,7 +52,7 @@
     box.setAttribute('role', 'region'); box.setAttribute('aria-label', 'Cookie notice');
     var text = pixelId
       ? 'We use what this site needs to work, like remembering your cart. With your OK, we also use the Meta Pixel to see which of our Facebook and Instagram ads work. We never sell your data.'
-      : 'We only use what this site needs to work, like remembering your cart. No ads, no tracking. Google may set its own when you log in, and Razorpay when you pay.';
+      : 'We only use what this site needs to work, like remembering your cart. No ads, no tracking. Our payment partner Razorpay may set its own when you pay.';
     var buttons = pixelId
       ? '<button type="button" class="mk-cookie__ok" data-choice="all">Accept all</button><button type="button" class="mk-cookie__no" data-choice="essential">Only essential</button>'
       : '<button type="button" class="mk-cookie__ok" data-choice="ok">Okay</button>';
